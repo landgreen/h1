@@ -21,12 +21,12 @@ const InstDef *const insts[NINST] = {&inst_cozy, &inst_orbit, &inst_koi, &inst_h
 /* Each algorithm against the rest, so that turning the encoder through the instruments is not a ride on
  * the volume: measured on the same phrase played on every one of them (the order is insts[]'s). */
 static const f32 algo_gain[NINST][NALGO] = {           /* (0: an algorithm the instrument does not have) */
-    /* COZY   */ {1.334f, 1.413f, 1.000f, 0.794f, 1.334f, 1.189f, 1.334f, 1.334f, 0.000f},
+    /* COZY   */ {0.960f, 0.980f, 1.050f, 1.180f, 1.050f, 1.250f, 1.050f, 1.100f, 0.000f},
     /* ORBIT  */ {1.122f, 0.794f, 0.794f, 0.794f, 0.794f, 0.668f, 0.668f, 0.750f, 0.000f},
     /* KOI    */ {1.000f, 1.000f, 1.189f, 1.189f, 1.122f, 1.000f, 0.750f, 1.259f, 0.000f},
     /* HAUNT  */ {0.794f, 0.841f, 0.750f, 1.679f, 0.668f, 1.413f, 1.000f, 1.000f, 0.000f},
     /* TIDE   */ {1.000f, 1.000f, 1.334f, 1.259f, 0.891f, 1.334f, 1.259f, 0.841f, 0.000f},
-    /* PIP    */ {0.841f, 1.000f, 1.000f, 1.000f, 0.841f, 1.585f, 1.000f, 1.000f, 0.000f},
+    /* PIP    */ {1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f},
     /* BONK   */ {0.794f, 1.000f, 1.000f, 1.000f, 0.668f, 0.794f, 0.708f, 1.000f, 0.000f},
     /* URCHIN */ {1.000f, 1.122f, 0.891f, 1.122f, 1.413f, 1.189f, 1.189f, 1.000f, 0.000f},
     /* TWANG  */ {1.000f, 1.189f, 0.841f, 0.750f, 1.000f, 1.000f, 1.000f, 1.000f, 0.000f},
@@ -157,7 +157,11 @@ int scale_snap(int note)
 
 /* ---- voices --------------------------------------------------------------------------- */
 static int layers(void) { return st.seq[6] == 1; }
-static uint8_t live_part(void) { return PART(cur_i, st.ip[cur_i].algo < NALGOS(cur_i) ? st.ip[cur_i].algo : 0); }
+static uint8_t live_part(void)
+{
+    int a = insts[cur_i] == &inst_pip ? 0 : (st.ip[cur_i].algo < NALGOS(cur_i) ? st.ip[cur_i].algo : 0);
+    return PART(cur_i, a);
+}
 static const Blk *part_set(int part);
 
 /* Velocity: louder, and brighter. The gain is a curve with about 20 dB between the softest note and the
@@ -1729,7 +1733,7 @@ static const Blk *part_set(int part)
     r->b.algo = PART_ALGO(part);
     /* the part's own four knobs: the eased ones on the algorithm the instrument is on, and as they
      * stand on any other */
-    if (PART_ALGO(part) == (st.ip[i].algo < NALGOS(i) ? st.ip[i].algo : 0))
+    if (PART_ALGO(part) == (insts[i] == &inst_pip ? 0 : (st.ip[i].algo < NALGOS(i) ? st.ip[i].algo : 0)))
         for (k = 0; k < 4; k++)
             r->b.k[k] = r->knob_s[k];
     else

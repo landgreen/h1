@@ -16,7 +16,7 @@ static struct {
     f32 cut, q, det, drift, surge;
 } D;
 
-static void tide_block(const Blk *b)
+static SMALL void tide_block(const Blk *b)
 {
     D.algo = b->algo;
     D.cut = 70.0f * exp2fx(b->k[0] * 7.3f);
@@ -26,7 +26,7 @@ static void tide_block(const Blk *b)
     D.surge = b->k[3];
 }
 
-static void tide_note(Voice *v, const Blk *b)
+static SMALL void tide_note(Voice *v, const Blk *b)
 {
     (void)b;
     if (!v->u[0]) v->u[0] = 0x51ED270Bu + v->idx * 3571u;
@@ -270,7 +270,7 @@ static void sky(int algo, f32 a, const Vis *vis, f32 mx, f32 my, f32 H)
     }
 }
 
-static void tide_draw(const Vis *vis)
+static SMALL void tide_draw(const Vis *vis)
 {
     f32 dt = vis->dt, t = vis->t, glow = vis->k[0], drift = vis->k[2], surge = vis->k[3], mt = smooth01(vis->algo_t);
     f32 H, mx = 152.0f, my, big, ab, want[NVOICE] = {0};

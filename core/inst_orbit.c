@@ -21,7 +21,7 @@ static f32 spin_ph, rise_ph;
 /* the order on the knob (NEBULA first); the code below keeps the order they were written in */
 static const uint8_t ORDER[NALGO] = {2, 0, 1, 3, 4, 5, 6, 7};
 
-static void orbit_block(const Blk *b)
+static SMALL void orbit_block(const Blk *b)
 {
     f32 dt = b->step;
     O.algo = ORDER[b->algo];
@@ -36,7 +36,7 @@ static void orbit_block(const Blk *b)
     O.rise = rise_ph;
 }
 
-static void orbit_note(Voice *v, const Blk *b)
+static SMALL void orbit_note(Voice *v, const Blk *b)
 {
     int i;
     (void)b;

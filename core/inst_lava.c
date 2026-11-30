@@ -23,7 +23,7 @@ static struct {
 } V;
 static f32 wob_ph, pwm_ph;
 
-static void lava_block(const Blk *b)
+static SMALL void lava_block(const Blk *b)
 {
     V.algo = b->algo;
     V.fold = 0.8f + b->k[0] * b->k[0] * 9.0f;
@@ -36,7 +36,7 @@ static void lava_block(const Blk *b)
     V.pwm = 0.5f + (0.08f + 0.34f * b->k[0]) * tsin(pwm_ph);
 }
 
-static void lava_note(Voice *v, const Blk *b)
+static SMALL void lava_note(Voice *v, const Blk *b)
 {
     (void)b;
     if (!v->u[0]) v->u[0] = 0x1A7A1A7Au + v->idx * 2221u;
@@ -181,7 +181,7 @@ static void contour(f32 level, f32 w, f32 a)
     }
 }
 
-static void lava_draw(const Vis *vis)
+static SMALL void lava_draw(const Vis *vis)
 {
     f32 dt = vis->dt, t = vis->t, fold = vis->k[0], heat = vis->k[1], lean = (vis->k[2] - 0.0f), sub = vis->k[3];
     f32 speed = 0.35f + 1.6f * heat, nlev = 2.0f + fold * 6.0f, mt = smooth01(vis->algo_t), pool = 2.6f, strata = 0.0f, swirl = 0.0f;

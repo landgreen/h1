@@ -41,7 +41,7 @@ static struct {
     f32 tau;                                     /* the fundamental's decay time, for the picture */
 } N;
 
-static void knot_block(const Blk *b)
+static SMALL void knot_block(const Blk *b)
 {
     const KAlgo *a = &KA[b->algo];
     f32 tau = 0.18f * exp2fx(b->k[1] * 5.2f) * a->dec, rate = b->sr / (f32)CTRL;
@@ -56,7 +56,7 @@ static void knot_block(const Blk *b)
         N.kd[i + 1] = 1.0f - onepole_k(tau / (1.0f + a->hi * (f32)(i + 1)), rate);
 }
 
-static void knot_note(Voice *v, const Blk *b)
+static SMALL void knot_note(Voice *v, const Blk *b)
 {
     int i;
     (void)b;
@@ -111,7 +111,7 @@ static void knot_render(Voice *v, const Blk *b, f32 *out, int n)
 static f32 flow, ref_p = 60.0f, ref_v, e1s = 2.0f, e2s = 3.0f, scale_s = 1.0f, pop, popv, rot, idle = 1.0f;
 static uint32_t seen;
 
-static void knot_draw(const Vis *vis)
+static SMALL void knot_draw(const Vis *vis)
 {
     const KAlgo *a = &KA[vis->algo];
     f32 dt = vis->dt, t = vis->t, bloom = vis->k[0], ring = vis->k[1], twist = vis->k[2], warp = vis->k[3], mt = vis->algo_t;

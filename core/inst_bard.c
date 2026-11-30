@@ -57,7 +57,7 @@ static SmpR drone_r[3];
 static f32 drone_s[2], drone_lv, drone_hold, wheel_ph;
 static volatile int sounding;
 
-static void bard_block(const Blk *b)
+static SMALL void bard_block(const Blk *b)
 {
     const BAlgo *a = &BA[b->algo];
     B.algo = b->algo;
@@ -86,7 +86,7 @@ static f32 beside(f32 pitch)
     return 0.07f + 0.1f * B.age;
 }
 
-static void bard_note(Voice *v, const Blk *b)
+static SMALL void bard_note(Voice *v, const Blk *b)
 {
     const BAlgo *a = &BA[B.algo];
     f32 pitch = v->target + b->bend;

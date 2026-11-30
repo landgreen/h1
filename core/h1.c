@@ -7,7 +7,7 @@ void knobs_default(int inst, int algo)
     for (a = 0; a < NALGO; a++)
         if (algo < 0 || a == algo)
             for (k = 0; k < 4; k++)
-                KNOBS(inst, a)[k] = insts[inst]->def.knob0[k];
+                st.knob[inst][a][k] = insts[inst]->def.knob0[k];
 }
 
 static void inst_default(int i)
@@ -245,6 +245,8 @@ SMALL int h1_state_load(const void *blob, uint32_t size)
             inst_default(i);
     }
     opt_unpack();                                /* (0.3.0 and before kept zeros there: every setting as it was) */
+    if (st.ink[5][0] == 200 && st.ink[5][1] == 255 && st.ink[5][2] == 74)
+        st.ink[5][0] = st.ink[5][1] = st.ink[5][2] = 255;
     st.ninst = NINST;
     st.version = H1_VERSION;
     if (st.inst >= NINST) st.inst = 0;

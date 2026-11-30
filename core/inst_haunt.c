@@ -20,7 +20,7 @@ static struct {
 } H;
 static f32 hum_ph;
 
-static void haunt_block(const Blk *b)
+static SMALL void haunt_block(const Blk *b)
 {
     H.algo = b->algo;
     H.fog = b->k[0];
@@ -31,7 +31,7 @@ static void haunt_block(const Blk *b)
     H.hum = hum_ph < 0.5f ? 1.0f : 0.35f;
 }
 
-static void haunt_note(Voice *v, const Blk *b)
+static SMALL void haunt_note(Voice *v, const Blk *b)
 {
     int i;
     (void)b;

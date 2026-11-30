@@ -38,7 +38,7 @@ static struct {
     f32 index, fb, mrate, floor, along;
 } B;
 
-static void urchin_block(const Blk *b)
+static SMALL void urchin_block(const Blk *b)
 {
     const UAlgo *a = &UA[b->algo];
     f32 x = b->k[0] * 4.999f, fr, t = b->k[3];
@@ -56,7 +56,7 @@ static void urchin_block(const Blk *b)
     B.along = exp2fx(2.0f - t * 4.0f);                    /* the note's own decay: 4x .. 1/4x */
 }
 
-static void urchin_note(Voice *v, const Blk *b)
+static SMALL void urchin_note(Voice *v, const Blk *b)
 {
     (void)b;
     if (v->env < 0.001f) {

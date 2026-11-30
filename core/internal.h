@@ -9,7 +9,8 @@
 #define NSTEP 64                 /* the step sequencer's pattern, at most */
 #define NSNOTE 8                 /* notes a step holds, at most */
 #define NINST 16
-#define NALGO 9                  /* algorithms an instrument may have: eight each, and LAVA a ninth (HOOVER) */
+#define NALGO 9                  /* algorithms stored in H1State and packed into PART (eight each, LAVA nine) */
+#define NALGO_MAX 10             /* maximum algorithms an instrument may expose (PIPPA: 10 musical keys) */
 #define NLAYER 16                /* recorded layers, each with its own settings */
 #define NLEV 2048                /* the loop's events, a note-on and a note-off a note, across every layer */
 #define CTRL 32                  /* frames per control block: envelopes, LFO, coefficients */
@@ -158,8 +159,9 @@ typedef struct H1State {
     Layer layer[NLAYER];
 } H1State;
 
-/* the four home knobs of an instrument's algorithm, and of the algorithm it is on */
-#define KNOBS(inst, algo) (st.knob[inst][(uint32_t)(algo) < NALGO ? (uint32_t)(algo) : 0u])
+/* the four home knobs of an instrument's algorithm, and of the algorithm it is on.
+ * PIPPA's algorithms are musical keys that all share the same clean piano sound and knobs. */
+#define KNOBS(inst, algo) (st.knob[inst][insts[inst] == &inst_pip ? 0u : ((uint32_t)(algo) < NALGO ? (uint32_t)(algo) : 0u)])
 #define KNOBS_NOW(inst) KNOBS(inst, st.ip[inst].algo)
 void knobs_default(int inst, int algo);          /* h1.c: one algorithm's knobs as new; algo < 0: all of the instrument's */
 
@@ -232,7 +234,7 @@ typedef struct InstDef {
     const char *name;
     uint8_t ink[3];
     const char *knob[4];
-    const char *algo[NALGO];
+    const char *algo[NALGO_MAX];
     InstParams def;
     f32 gain;
     void (*block)(const Blk *b);
@@ -245,8 +247,10 @@ typedef struct InstDef {
 extern const InstDef inst_pip, inst_bonk, inst_urchin, inst_twang, inst_lava, inst_knot, inst_ink, inst_tide, inst_haunt,
                      inst_bard, inst_turbo, inst_orbit, inst_cozy, inst_koi, inst_tilt, inst_plunk;
 extern const InstDef *const insts[NINST];
-/* how many algorithms an instrument has: eight, or nine where it names a ninth */
-#define NALGOS(i) (insts[i]->algo[NALGO - 1] ? NALGO : NALGO - 1)
+/* how many algorithms an instrument has: eight, nine for LAVA, ten keys for PIPPA */
+#define NALGOS(i) (insts[i]->algo[NALGO_MAX - 1] ? NALGO_MAX : (insts[i]->algo[NALGO - 1] ? NALGO : NALGO - 1))
+/* key LED bitmask for PIPPA's selected musical key (base = MIDI note of key 0) */
+uint32_t pip_key_leds(int base);
 /* a part that names an instrument and one of the algorithms it has */
 static inline int part_ok(uint32_t p) { return PART_SOME(p) && PART_ALGO(p) < NALGOS(PART_INST(p)); }
 

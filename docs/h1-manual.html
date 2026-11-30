@@ -1,0 +1,1221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>M-VAVE FM-1 (h1) — Printable Quick Manual</title>
+<style>
+  @page {
+    size: 11in 8.5in;
+    margin: 0;
+  }
+  * {
+    box-sizing: border-box;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #ffffff;
+    color: #111111;
+    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 8.1pt;
+    line-height: 1.3;
+  }
+  .page {
+    width: 11in;
+    height: 8.5in;
+    position: relative;
+    overflow: hidden;
+    page-break-after: always;
+    break-after: page;
+    background: #ffffff;
+  }
+  .page:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+
+  /* ---- Page 1: Full-bleed SVG diagram ---- */
+  .page1 svg {
+    display: block;
+    width: 11in;
+    height: 8.5in;
+  }
+
+  /* ---- Page 2: Clean printable guide ---- */
+  .page2 {
+    padding: 0.30in 0.36in 0.26in 0.36in;
+    display: flex;
+    flex-direction: column;
+  }
+  .p2-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    border-bottom: 1.4pt solid #111111;
+    padding-bottom: 4pt;
+    margin-bottom: 8.5pt;
+    flex-shrink: 0;
+  }
+  .p2-header h1 {
+    margin: 0;
+    font-size: 14.5pt;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .p2-header .sub {
+    font-size: 8.2pt;
+    color: #555555;
+    font-weight: 500;
+  }
+  .p2-grid {
+    display: grid;
+    grid-template-columns: 1.32fr 1fr;
+    gap: 13pt;
+    flex: 1;
+    min-height: 0;
+  }
+  .col {
+    display: flex;
+    flex-direction: column;
+    gap: 6pt;
+    min-height: 0;
+  }
+
+  .card {
+    border: 0.8pt solid #222222;
+    border-radius: 5.5pt;
+    padding: 5.5pt 8.5pt 5.5pt 8.5pt;
+    background: #ffffff;
+  }
+  .card.emphasis {
+    border-width: 1.15pt;
+  }
+  .card.soft {
+    border-color: #666666;
+  }
+  .card h2 {
+    margin: 0 0 4pt 0;
+    font-size: 9.6pt;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    display: flex;
+    align-items: center;
+    gap: 5pt;
+  }
+  .step-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 13.5pt;
+    height: 13.5pt;
+    border-radius: 50%;
+    border: 1.05pt solid #111111;
+    font-size: 7.4pt;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .card h3 {
+    margin: 5pt 0 2.5pt 0;
+    font-size: 7.8pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #222222;
+  }
+  p {
+    margin: 0 0 3.5pt 0;
+  }
+  p:last-child {
+    margin-bottom: 0;
+  }
+  ol, ul {
+    margin: 0;
+    padding-left: 13pt;
+  }
+  li {
+    margin-bottom: 2.3pt;
+  }
+  li:last-child {
+    margin-bottom: 0;
+  }
+
+  /* Physical button pill */
+  kbd {
+    display: inline-block;
+    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 6.9pt;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    line-height: 1.05;
+    padding: 1pt 3.2pt 0.9pt 3.2pt;
+    border: 0.75pt solid #111111;
+    border-radius: 2.2pt;
+    background: #f4f4f4;
+    color: #111111;
+    vertical-align: 0.4pt;
+    white-space: nowrap;
+  }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 7.4pt;
+    background: #f3f3f3;
+    padding: 0.5pt 2.5pt;
+    border-radius: 2pt;
+  }
+  .note {
+    font-size: 7.7pt;
+    color: #333333;
+    border-left: 1.7pt solid #111111;
+    padding: 1.5pt 0 1.5pt 6.5pt;
+    margin-top: 4.5pt;
+  }
+  .flow-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 3pt;
+    border: 0.65pt dashed #666666;
+    border-radius: 4pt;
+    padding: 3.5pt 6pt;
+    margin-top: 4.5pt;
+    font-size: 7.3pt;
+    background: #fafafa;
+  }
+  .flow-step {
+    text-align: center;
+    flex: 1;
+  }
+  .flow-step b {
+    display: block;
+    font-size: 7.6pt;
+  }
+  .flow-arrow {
+    font-size: 9pt;
+    color: #555555;
+    flex-shrink: 0;
+  }
+
+  /* Layer View mini table */
+  .mini-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3pt 9pt;
+    margin-top: 3.5pt;
+    font-size: 7.9pt;
+  }
+  .mini-row {
+    display: flex;
+    flex-direction: column;
+    border-top: 0.5pt solid #cccccc;
+    padding-top: 2.5pt;
+  }
+  .mini-row b {
+    font-size: 7.8pt;
+  }
+
+  .two-up {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7pt;
+    flex: 1;
+  }
+
+  .url-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border: 1pt solid #111111;
+    border-radius: 4pt;
+    padding: 4pt 7.5pt;
+    margin: 4pt 0 5pt 0;
+    background: #f7f7f7;
+  }
+  .url-box a {
+    color: #111111;
+    font-weight: 700;
+    font-size: 9.2pt;
+    text-decoration: none;
+    letter-spacing: 0.01em;
+  }
+  .url-box span {
+    font-size: 7.3pt;
+    color: #444444;
+    font-weight: 600;
+  }
+
+  .rescue-box {
+    margin-top: 5pt;
+    padding-top: 4.5pt;
+    border-top: 0.65pt dashed #666666;
+    font-size: 7.65pt;
+    line-height: 1.32;
+  }
+  .rescue-box b {
+    color: #111111;
+  }
+
+  .p2-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 0.6pt solid #bbbbbb;
+    margin-top: 7pt;
+    padding-top: 3.5pt;
+    font-size: 7.3pt;
+    color: #555555;
+    flex-shrink: 0;
+  }
+  .p2-footer a {
+    color: #222222;
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  /* ---- Sheet 2 (Pages 3 & 4) Tables & Compact Helpers ---- */
+  table.ref {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 7.5pt;
+    line-height: 1.24;
+    margin-top: 2pt;
+  }
+  table.ref th, table.ref td {
+    text-align: left;
+    padding: 2.3pt 4pt;
+    border-bottom: 0.45pt solid #d0d0d0;
+    vertical-align: top;
+  }
+  table.ref th {
+    font-size: 7pt;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 0.9pt solid #222222;
+    color: #222222;
+    background: #f6f6f6;
+  }
+  table.ref tr:last-child td {
+    border-bottom: none;
+  }
+  table.ref td.pg {
+    font-weight: 700;
+    white-space: nowrap;
+    color: #111111;
+  }
+  table.ref td.dim {
+    color: #555555;
+    font-size: 7.1pt;
+  }
+  .inst-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10pt;
+  }
+  table.inst-ref {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 7.15pt;
+    line-height: 1.22;
+  }
+  table.inst-ref th, table.inst-ref td {
+    text-align: left;
+    padding: 3.1pt 3.5pt;
+    border-bottom: 0.45pt solid #d8d8d8;
+    vertical-align: top;
+  }
+  table.inst-ref th {
+    font-size: 6.7pt;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 0.9pt solid #222222;
+    background: #f6f6f6;
+  }
+  table.inst-ref tr:last-child td {
+    border-bottom: none;
+  }
+  table.inst-ref td.iname {
+    font-weight: 700;
+    white-space: nowrap;
+    width: 58pt;
+  }
+  table.inst-ref td.iknobs {
+    font-weight: 600;
+    color: #222222;
+    width: 118pt;
+  }
+  table.inst-ref td.ialgos {
+    color: #444444;
+    font-size: 6.85pt;
+  }
+  .p4-top {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12pt;
+    margin-bottom: 7pt;
+  }
+  .pill-tag {
+    display: inline-block;
+    font-size: 6.5pt;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    border: 0.65pt solid #444444;
+    border-radius: 2pt;
+    padding: 0.5pt 3pt;
+    margin-left: 3pt;
+    color: #333333;
+    vertical-align: 0.5pt;
+  }
+</style>
+</head>
+<body>
+
+<!-- ========================================================================= -->
+<!-- PAGE 1: ANNOTATED DEVICE DIAGRAM                                          -->
+<!-- ========================================================================= -->
+<section class="page page1">
+  <svg viewBox="0 0 1100 850" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif">
+    <defs>
+      <style>
+        .title { font-size: 21px; font-weight: 700; fill: #111; letter-spacing: -0.3px; }
+        .subtitle { font-size: 11px; font-weight: 500; fill: #555; }
+        .dev-body { fill: #ffffff; stroke: #111111; stroke-width: 1.5; }
+        .dev-tray { fill: #ffffff; stroke: #777777; stroke-width: 0.8; }
+        .dev-knob-ring { fill: #ffffff; stroke: #888888; stroke-width: 0.75; }
+        .dev-knob { fill: #ffffff; stroke: #111111; stroke-width: 1.25; }
+        .dev-ind { stroke: #111111; stroke-width: 1.4; stroke-linecap: round; }
+        .dev-btn { fill: #ffffff; stroke: #111111; stroke-width: 1.05; }
+        .dev-key-w { fill: #ffffff; stroke: #111111; stroke-width: 0.9; }
+        .dev-key-b { fill: #e9e9e9; stroke: #111111; stroke-width: 0.9; }
+        .dev-lbl { font-size: 8.2px; font-weight: 700; fill: #111; text-anchor: middle; letter-spacing: 0.3px; }
+        .dev-btn-lbl { font-size: 7.4px; font-weight: 700; fill: #111; text-anchor: middle; letter-spacing: 0.2px; }
+        .dev-btn-lbl-sm { font-size: 6.3px; font-weight: 700; fill: #111; text-anchor: middle; letter-spacing: 0.1px; }
+        .leader { fill: none; stroke: #222222; stroke-width: 0.85; stroke-linecap: round; stroke-linejoin: round; }
+        .leader-dot { fill: #111111; }
+        .c-head { font-size: 10px; font-weight: 700; fill: #111111; letter-spacing: 0.3px; }
+        .c-body { font-size: 8.7px; font-weight: 400; fill: #222222; }
+        .c-em { font-size: 8.7px; font-weight: 600; fill: #111111; }
+        .c-muted { font-size: 8.2px; font-weight: 400; fill: #555555; }
+        .inst-title { font-size: 9px; font-weight: 700; fill: #111; letter-spacing: 0.45px; }
+        .inst-name { font-size: 8.3px; font-weight: 700; fill: #111; }
+        .inst-desc { font-size: 8px; font-weight: 400; fill: #444; }
+        .footer-txt { font-size: 8.5px; fill: #555; }
+      </style>
+    </defs>
+
+    <!-- Header -->
+    <text x="36" y="48" class="title">M-VAVE FM-1 · h1 Quick Manual</text>
+    <text x="36" y="65" class="subtitle">Sheet 1 Front: Button &amp; knob map — Page 2: Recording &amp; updates · Sheet 2 (Pages 3–4): Advanced features &amp; reference</text>
+    <text x="1064" y="48" class="subtitle" text-anchor="end">Page 1 of 4</text>
+    <text x="1064" y="65" class="subtitle" text-anchor="end">Updates: thefirmwarehub.com</text>
+    <line x1="36" y1="74" x2="1064" y2="74" stroke="#111111" stroke-width="1.5"/>
+
+    <!-- ===================================================================== -->
+    <!-- FM-1 DEVICE OUTLINE (exact geometry from fm1panel.js, ox=248, oy=252, s=0.54) -->
+    <!-- ===================================================================== -->
+    <g id="fm1-device">
+      <!-- Outer body -->
+      <rect x="250.2" y="254.2" width="535.7" height="341.3" rx="23.8" class="dev-body"/>
+      <rect x="254.5" y="258.5" width="527.1" height="332.7" rx="20.5" fill="none" stroke="#d4d4d4" stroke-width="0.6"/>
+
+      <!-- LEFT 2x2 KNOBS -->
+      <g>
+        <text x="304.7" y="286.6" class="dev-lbl">MASTER</text>
+        <circle cx="304.7" cy="306.0" r="15.7" class="dev-knob-ring"/>
+        <circle cx="304.7" cy="306.0" r="13.0" class="dev-knob"/>
+        <line x1="304.7" y1="295.7" x2="304.7" y2="301.1" class="dev-ind"/>
+      </g>
+      <g>
+        <text x="364.1" y="286.6" class="dev-lbl">SELECT</text>
+        <circle cx="364.1" cy="306.0" r="15.7" class="dev-knob-ring"/>
+        <circle cx="364.1" cy="306.0" r="13.0" class="dev-knob"/>
+        <line x1="364.1" y1="295.7" x2="364.1" y2="301.1" class="dev-ind"/>
+      </g>
+      <g>
+        <text x="304.7" y="343.3" class="dev-lbl">PRESETS</text>
+        <circle cx="304.7" cy="362.7" r="15.7" class="dev-knob-ring"/>
+        <circle cx="304.7" cy="362.7" r="13.0" class="dev-knob"/>
+        <line x1="304.7" y1="352.4" x2="304.7" y2="357.8" class="dev-ind"/>
+      </g>
+      <g>
+        <text x="364.1" y="343.3" class="dev-lbl">ALGORITHM</text>
+        <circle cx="364.1" cy="362.7" r="15.7" class="dev-knob-ring"/>
+        <circle cx="364.1" cy="362.7" r="13.0" class="dev-knob"/>
+        <line x1="364.1" y1="352.4" x2="364.1" y2="357.8" class="dev-ind"/>
+      </g>
+
+      <!-- OCT- / OCT+ TRAY & BUTTONS -->
+      <rect x="279.3" y="391.3" width="113.4" height="31.3" rx="7.6" class="dev-tray"/>
+      <rect x="286.9" y="396.7" width="44.3" height="20.5" rx="4.9" class="dev-btn"/>
+      <text x="309.0" y="409.5" class="dev-btn-lbl">OCT−</text>
+      <rect x="339.8" y="396.7" width="44.3" height="20.5" rx="4.9" class="dev-btn"/>
+      <text x="362.0" y="409.5" class="dev-btn-lbl">OCT+</text>
+
+      <!-- CENTER 1.54" SCREEN -->
+      <rect x="410.0" y="275.8" width="127.4" height="127.4" rx="14.0" fill="#ffffff" stroke="#111111" stroke-width="1.35"/>
+      <rect x="419.7" y="285.5" width="108.0" height="108.0" rx="2.5" fill="#fafafa" stroke="#444444" stroke-width="0.9"/>
+      <text x="473.7" y="302" font-size="9.5" font-weight="700" fill="#222" text-anchor="middle" letter-spacing="1.2">h1</text>
+      <text x="473.7" y="313" font-size="6.4" fill="#666" text-anchor="middle" letter-spacing="0.4">SCREEN · VISUALS &amp; MENUS</text>
+      <path d="M 430 345 Q 442 325, 452 345 T 474 345 T 496 345 T 517 345" fill="none" stroke="#333333" stroke-width="1.0"/>
+      <path d="M 430 352 Q 445 338, 460 352 T 490 352 T 517 352" fill="none" stroke="#888888" stroke-width="0.7" stroke-dasharray="2,2"/>
+      <line x1="427" y1="382" x2="447" y2="382" stroke="#111" stroke-width="1.5"/>
+      <line x1="451" y1="382" x2="471" y2="382" stroke="#111" stroke-width="1.5"/>
+      <line x1="476" y1="382" x2="496" y2="382" stroke="#111" stroke-width="1.5"/>
+      <line x1="500" y1="382" x2="520" y2="382" stroke="#111" stroke-width="1.5"/>
+      <text x="437" y="378" font-size="5.5" fill="#555" text-anchor="middle">K1</text>
+      <text x="461" y="378" font-size="5.5" fill="#555" text-anchor="middle">K2</text>
+      <text x="486" y="378" font-size="5.5" fill="#555" text-anchor="middle">K3</text>
+      <text x="510" y="378" font-size="5.5" fill="#555" text-anchor="middle">K4</text>
+      <text x="473.7" y="418" font-size="7.5" font-weight="700" fill="#777" text-anchor="middle" letter-spacing="1.4">M-VAVE FM-1</text>
+
+      <!-- RIGHT TOP 4 KNOBS -->
+      <g>
+        <text x="577.4" y="287.6" class="dev-lbl">KNOB 1</text>
+        <circle cx="577.4" cy="306.0" r="14.6" class="dev-knob-ring"/>
+        <circle cx="577.4" cy="306.0" r="11.9" class="dev-knob"/>
+        <line x1="577.4" y1="296.8" x2="577.4" y2="301.8" class="dev-ind"/>
+      </g>
+      <g>
+        <text x="633.6" y="287.6" class="dev-lbl">KNOB 2</text>
+        <circle cx="633.6" cy="306.0" r="14.6" class="dev-knob-ring"/>
+        <circle cx="633.6" cy="306.0" r="11.9" class="dev-knob"/>
+        <line x1="633.6" y1="296.8" x2="633.6" y2="301.8" class="dev-ind"/>
+      </g>
+      <g>
+        <text x="689.7" y="287.6" class="dev-lbl">KNOB 3</text>
+        <circle cx="689.7" cy="306.0" r="14.6" class="dev-knob-ring"/>
+        <circle cx="689.7" cy="306.0" r="11.9" class="dev-knob"/>
+        <line x1="689.7" y1="296.8" x2="689.7" y2="301.8" class="dev-ind"/>
+      </g>
+      <g>
+        <text x="745.9" y="287.6" class="dev-lbl">KNOB 4</text>
+        <circle cx="745.9" cy="306.0" r="14.6" class="dev-knob-ring"/>
+        <circle cx="745.9" cy="306.0" r="11.9" class="dev-knob"/>
+        <line x1="745.9" y1="296.8" x2="745.9" y2="301.8" class="dev-ind"/>
+      </g>
+
+      <!-- RIGHT 2x6 BUTTON TRAY & BUTTONS -->
+      <rect x="554.7" y="338.4" width="216.0" height="75.6" rx="9.7" class="dev-tray"/>
+
+      <!-- Row 1: FX, SEL, ENV, LFO, EDIT, GLO -->
+      <rect x="562.3" y="346.0" width="29.2" height="25.9" rx="4.9" class="dev-btn"/>
+      <text x="576.9" y="361.6" class="dev-btn-lbl">FX</text>
+
+      <rect x="596.3" y="346.0" width="29.2" height="25.9" rx="4.9" class="dev-btn"/>
+      <text x="610.9" y="361.6" class="dev-btn-lbl">SEL</text>
+
+      <rect x="630.3" y="346.0" width="29.2" height="25.9" rx="4.9" class="dev-btn"/>
+      <text x="644.9" y="361.6" class="dev-btn-lbl">ENV</text>
+
+      <rect x="664.3" y="346.0" width="29.2" height="25.9" rx="4.9" class="dev-btn"/>
+      <text x="678.9" y="361.6" class="dev-btn-lbl">LFO</text>
+
+      <rect x="698.4" y="346.0" width="29.2" height="25.9" rx="4.9" class="dev-btn"/>
+      <text x="712.9" y="361.6" class="dev-btn-lbl">EDIT</text>
+
+      <rect x="732.4" y="346.0" width="29.2" height="25.9" rx="4.9" class="dev-btn"/>
+      <text x="747.0" y="361.6" class="dev-btn-lbl">GLO</text>
+
+      <!-- Row 2: HOME, SAVE, ARP, SEQ, PLAY/STOP, REC -->
+      <rect x="562.3" y="379.4" width="29.2" height="25.9" rx="4.9" class="dev-btn"/>
+      <text x="576.9" y="395.0" class="dev-btn-lbl">HOME</text>
+
+      <rect x="596.3" y="379.4" width="29.2" height="25.9" rx="4.9" class="dev-btn"/>
+      <text x="610.9" y="395.0" class="dev-btn-lbl">SAVE</text>
+
+      <rect x="630.3" y="379.4" width="29.2" height="25.9" rx="4.9" class="dev-btn"/>
+      <text x="644.9" y="395.0" class="dev-btn-lbl">ARP</text>
+
+      <rect x="664.3" y="379.4" width="29.2" height="25.9" rx="4.9" class="dev-btn"/>
+      <text x="678.9" y="395.0" class="dev-btn-lbl">SEQ</text>
+
+      <rect x="698.4" y="379.4" width="29.2" height="25.9" rx="4.9" class="dev-btn"/>
+      <text x="712.9" y="391.4" class="dev-btn-lbl-sm">PLAY</text>
+      <text x="712.9" y="398.8" class="dev-btn-lbl-sm">STOP</text>
+
+      <rect x="732.4" y="379.4" width="29.2" height="25.9" rx="4.9" class="dev-btn"/>
+      <text x="747.0" y="395.0" class="dev-btn-lbl">REC</text>
+
+      <!-- KEYBOARD TRAY -->
+      <rect x="267.4" y="435.6" width="501.1" height="145.8" rx="9.7" class="dev-tray"/>
+
+      <!-- 11 Black Keys -->
+      <rect x="292.5" y="444.3" width="23.8" height="48.1" rx="11.9" class="dev-key-b"/>
+      <rect x="323.0" y="444.3" width="23.8" height="48.1" rx="11.9" class="dev-key-b"/>
+      <rect x="353.5" y="444.3" width="23.8" height="48.1" rx="11.9" class="dev-key-b"/>
+      <rect x="414.6" y="444.3" width="23.8" height="48.1" rx="11.9" class="dev-key-b"/>
+      <rect x="445.1" y="444.3" width="23.8" height="48.1" rx="11.9" class="dev-key-b"/>
+      <rect x="506.1" y="444.3" width="23.8" height="48.1" rx="11.9" class="dev-key-b"/>
+      <rect x="536.6" y="444.3" width="23.8" height="48.1" rx="11.9" class="dev-key-b"/>
+      <rect x="567.1" y="444.3" width="23.8" height="48.1" rx="11.9" class="dev-key-b"/>
+      <rect x="628.1" y="444.3" width="23.8" height="48.1" rx="11.9" class="dev-key-b"/>
+      <rect x="658.6" y="444.3" width="23.8" height="48.1" rx="11.9" class="dev-key-b"/>
+      <rect x="719.7" y="444.3" width="23.8" height="48.1" rx="11.9" class="dev-key-b"/>
+
+      <!-- 16 White Keys -->
+      <rect x="277.3" y="498.3" width="23.8" height="75.8" rx="11.9" class="dev-key-w"/>
+      <rect x="307.8" y="498.3" width="23.8" height="75.8" rx="11.9" class="dev-key-w"/>
+      <rect x="338.3" y="498.3" width="23.8" height="75.8" rx="11.9" class="dev-key-w"/>
+      <rect x="368.8" y="498.3" width="23.8" height="75.8" rx="11.9" class="dev-key-w"/>
+      <rect x="399.3" y="498.3" width="23.8" height="75.8" rx="11.9" class="dev-key-w"/>
+      <rect x="429.8" y="498.3" width="23.8" height="75.8" rx="11.9" class="dev-key-w"/>
+      <rect x="460.3" y="498.3" width="23.8" height="75.8" rx="11.9" class="dev-key-w"/>
+      <rect x="490.8" y="498.3" width="23.8" height="75.8" rx="11.9" class="dev-key-w"/>
+      <rect x="521.4" y="498.3" width="23.8" height="75.8" rx="11.9" class="dev-key-w"/>
+      <rect x="551.9" y="498.3" width="23.8" height="75.8" rx="11.9" class="dev-key-w"/>
+      <rect x="582.4" y="498.3" width="23.8" height="75.8" rx="11.9" class="dev-key-w"/>
+      <rect x="612.9" y="498.3" width="23.8" height="75.8" rx="11.9" class="dev-key-w"/>
+      <rect x="643.4" y="498.3" width="23.8" height="75.8" rx="11.9" class="dev-key-w"/>
+      <rect x="673.9" y="498.3" width="23.8" height="75.8" rx="11.9" class="dev-key-w"/>
+      <rect x="704.4" y="498.3" width="23.8" height="75.8" rx="11.9" class="dev-key-w"/>
+      <rect x="734.9" y="498.3" width="23.8" height="75.8" rx="11.9" class="dev-key-w"/>
+    </g>
+
+    <!-- ===================================================================== -->
+    <!-- LEADER LINES & CALLOUTS — ZERO CROSSINGS, CLEAN CORRIDOR CLEARANCE   -->
+    <!-- ===================================================================== -->
+
+    <!-- === LEFT SIDE CALLOUTS (3) === -->
+    <g>
+      <circle cx="289.0" cy="306.0" r="2.1" class="leader-dot"/>
+      <polyline points="289.0,306.0 232,306.0" class="leader"/>
+      <text x="225" y="302" class="c-head" text-anchor="end">MASTER</text>
+      <text x="225" y="315" class="c-body" text-anchor="end">Overall volume for everything.</text>
+      <text x="225" y="327" class="c-muted" text-anchor="end">Hold EDIT + turn: this instrument's vol.</text>
+    </g>
+
+    <g>
+      <circle cx="289.0" cy="362.7" r="2.1" class="leader-dot"/>
+      <polyline points="289.0,362.7 232,362.7" class="leader"/>
+      <text x="225" y="359" class="c-head" text-anchor="end">PRESETS</text>
+      <text x="225" y="372" class="c-body" text-anchor="end">Pick instrument (16 synths &amp; drums).</text>
+      <text x="225" y="384" class="c-muted" text-anchor="end">Each has its own sound &amp; animation.</text>
+    </g>
+
+    <g>
+      <polyline points="309.0,418.0 309.0,425.0 362.0,425.0 362.0,418.0" class="leader"/>
+      <polyline points="309.0,425.0 232,425.0" class="leader"/>
+      <circle cx="309.0" cy="418.0" r="1.9" class="leader-dot"/>
+      <circle cx="362.0" cy="418.0" r="1.9" class="leader-dot"/>
+      <text x="225" y="422" class="c-head" text-anchor="end">OCT− / OCT+</text>
+      <text x="225" y="435" class="c-body" text-anchor="end">Shift keyboard down/up 2 octaves.</text>
+      <text x="225" y="447" class="c-muted" text-anchor="end">Tap both: center · Hold both 1s: USB host</text>
+    </g>
+
+    <!-- Note in lower-left margin explaining keys -->
+    <g>
+      <rect x="36" y="485" width="189" height="92" rx="6" fill="#fafafa" stroke="#bbbbbb" stroke-width="0.8" stroke-dasharray="3,2"/>
+      <text x="48" y="503" class="c-head">27 SILICONE KEYS</text>
+      <text x="48" y="517" class="c-body">Play notes (F to G) as usual.</text>
+      <text x="48" y="532" class="c-em">Hold PLAY to use the 16 white</text>
+      <text x="48" y="544" class="c-em">keys as Layers / Tracks 1–16.</text>
+      <text x="48" y="559" class="c-muted">Lights show played notes, steps,</text>
+      <text x="48" y="570" class="c-muted">or your chosen scale (SETUP page).</text>
+    </g>
+
+    <!-- === TOP SIDE CALLOUTS (5) === -->
+    <!-- 4. SELECT -->
+    <g>
+      <circle cx="364.1" cy="290.3" r="2.1" class="leader-dot"/>
+      <polyline points="364.1,290.3 364.1,232 222,232 222,184" class="leader"/>
+      <text x="168" y="108" class="c-head">SELECT</text>
+      <text x="168" y="122" class="c-body">Home: Tempo (BPM)</text>
+      <text x="168" y="135" class="c-body">Menus: Next / prev page</text>
+      <text x="168" y="148" class="c-muted">(Turn past SEQ for MIDI,</text>
+      <text x="168" y="160" class="c-muted">SETUP &amp; PLAY pages)</text>
+      <text x="168" y="173" class="c-body">Step write: Move cursor</text>
+    </g>
+
+    <!-- 5. ALGORITHM -->
+    <g>
+      <circle cx="379.8" cy="362.7" r="2.1" class="leader-dot"/>
+      <polyline points="379.8,362.7 396,362.7 396,184" class="leader"/>
+      <text x="330" y="108" class="c-head">ALGORITHM</text>
+      <text x="330" y="122" class="c-body">Choose 1 of 8 sound</text>
+      <text x="330" y="135" class="c-body">variations per instrument.</text>
+      <text x="330" y="149" class="c-muted">Each variation remembers</text>
+      <text x="330" y="161" class="c-muted">its own 4 knob settings.</text>
+    </g>
+
+    <!-- 6. FX -->
+    <g>
+      <circle cx="576.9" cy="346.0" r="2.1" class="leader-dot"/>
+      <polyline points="576.9,346.0 576.9,333.5 545.5,333.5 545.5,232 518,232 518,184" class="leader"/>
+      <text x="478" y="108" class="c-head">FX</text>
+      <text x="478" y="122" class="c-body">Effects page:</text>
+      <text x="478" y="135" class="c-body">Echo, Time,</text>
+      <text x="478" y="148" class="c-body">Space (reverb),</text>
+      <text x="478" y="161" class="c-body">and Tone.</text>
+    </g>
+
+    <!-- 7. SEL -->
+    <g>
+      <circle cx="610.9" cy="346.0" r="2.1" class="leader-dot"/>
+      <polyline points="610.9,346.0 610.9,326.5 554.0,326.5 554.0,232 586,232 586,184" class="leader"/>
+      <text x="564" y="108" class="c-head">SEL (KEYS)</text>
+      <text x="564" y="122" class="c-body">Keys page:</text>
+      <text x="564" y="135" class="c-body">Root, Scale lock,</text>
+      <text x="564" y="148" class="c-body">Glide, and Hold</text>
+      <text x="564" y="161" class="c-muted">(latch notes/arp).</text>
+    </g>
+
+    <!-- 8. KNOB 1-4 -->
+    <g>
+      <polyline points="577.4,274 577.4,267 745.9,267 745.9,274" class="leader"/>
+      <polyline points="661.6,267 661.6,232 695,232 695,184" class="leader"/>
+      <text x="666" y="108" class="c-head">KNOB 1 – 4</text>
+      <text x="666" y="122" class="c-body">Home: 4 live sound &amp;</text>
+      <text x="666" y="135" class="c-body">visual shape controls.</text>
+      <text x="666" y="149" class="c-body">Any page: Adjust the</text>
+      <text x="666" y="162" class="c-body">4 columns on screen.</text>
+    </g>
+
+    <!-- === RIGHT SIDE CALLOUTS (10, cleanly between trays, ZERO overlap) === -->
+    <!-- Top corridor: 324.5, 329.5, 334.5 (all cleanly between knob ring 320.6 and tray top 338.4!) -->
+    <!-- 9. ENV -->
+    <g>
+      <circle cx="644.9" cy="346.0" r="2.1" class="leader-dot"/>
+      <polyline points="644.9,346.0 644.9,324.5 799,324.5 799,112 838,112" class="leader"/>
+      <text x="844" y="110" class="c-head">ENV</text>
+      <text x="844" y="123" class="c-body">Envelope page: Attack, Decay,</text>
+      <text x="844" y="135" class="c-body">Sustain, and Release.</text>
+    </g>
+
+    <!-- 10. LFO -->
+    <g>
+      <circle cx="678.9" cy="346.0" r="2.1" class="leader-dot"/>
+      <polyline points="678.9,346.0 678.9,329.5 807,329.5 807,172 838,172" class="leader"/>
+      <text x="844" y="170" class="c-head">LFO</text>
+      <text x="844" y="183" class="c-body">LFO modulation page: Shape,</text>
+      <text x="844" y="195" class="c-body">Rate, Depth, and Target.</text>
+    </g>
+
+    <!-- 11. EDIT -->
+    <g>
+      <circle cx="712.9" cy="346.0" r="2.1" class="leader-dot"/>
+      <polyline points="712.9,346.0 712.9,334.5 815,334.5 815,235 838,235" class="leader"/>
+      <text x="844" y="232" class="c-head">EDIT</text>
+      <text x="844" y="245" class="c-body">Tap: Pin knob names (Step: Rest).</text>
+      <text x="844" y="257" class="c-body">Hold + MASTER/SELECT: Inst. vol.</text>
+    </g>
+
+    <!-- 12. GLO -->
+    <g>
+      <circle cx="761.5" cy="358.9" r="2.1" class="leader-dot"/>
+      <polyline points="761.5,358.9 823,358.9 823,300 838,300" class="leader"/>
+      <text x="844" y="297" class="c-head">GLO</text>
+      <text x="844" y="310" class="c-body">Tap: Global (Tempo, Swing, Tune).</text>
+      <text x="844" y="322" class="c-em">Hold: Metronome (REC / ON / OFF).</text>
+    </g>
+
+    <!-- 13. REC -->
+    <g>
+      <circle cx="761.5" cy="392.4" r="2.1" class="leader-dot"/>
+      <polyline points="761.5,392.4 823,392.4 823,370 838,370" class="leader"/>
+      <text x="844" y="367" class="c-head">REC</text>
+      <text x="844" y="380" class="c-body">Tap: Arm, finish, or overdub loop.</text>
+      <text x="844" y="392" class="c-body">Hold 1s: Clear current instrument.</text>
+      <text x="844" y="404" class="c-muted">Hold 3s + tap REC: Clear everything.</text>
+    </g>
+
+    <!-- Bottom corridor: 416.8, 420.6, 424.4, 428.2, 432.0 (all cleanly between tray bottom 414.0 and keys top 435.6!) -->
+    <!-- 14. PLAY / STOP -->
+    <g>
+      <circle cx="712.9" cy="405.4" r="2.1" class="leader-dot"/>
+      <polyline points="712.9,405.4 712.9,416.8 823,416.8 823,448 838,448" class="leader"/>
+      <text x="844" y="445" class="c-head">PLAY / STOP</text>
+      <text x="844" y="458" class="c-body">Tap: Start or stop playback.</text>
+      <text x="844" y="470" class="c-em">Hold: Layer View (mute, solo, mix</text>
+      <text x="844" y="482" class="c-em">tracks &amp; Song parts on white keys).</text>
+    </g>
+
+    <!-- 15. SEQ -->
+    <g>
+      <circle cx="678.9" cy="405.4" r="2.1" class="leader-dot"/>
+      <polyline points="678.9,405.4 678.9,420.6 816,420.6 816,527 838,527" class="leader"/>
+      <text x="844" y="524" class="c-head">SEQ</text>
+      <text x="844" y="537" class="c-body">Tap: Sequencer (Mode, Bars, Snap).</text>
+      <text x="844" y="549" class="c-body">Hold: Swap LOOP ↔ STEP mode.</text>
+      <text x="844" y="561" class="c-em">SEQ + REC: Toggle LAYERS on/off.</text>
+    </g>
+
+    <!-- 16. ARP -->
+    <g>
+      <circle cx="644.9" cy="405.4" r="2.1" class="leader-dot"/>
+      <polyline points="644.9,405.4 644.9,424.4 809,424.4 809,605 838,605" class="leader"/>
+      <text x="844" y="602" class="c-head">ARP</text>
+      <text x="844" y="615" class="c-body">Arpeggiator page: Mode (Up,</text>
+      <text x="844" y="627" class="c-body">Down, Chord…), Rate, Range, Gate.</text>
+    </g>
+
+    <!-- 17. SAVE -->
+    <g>
+      <circle cx="610.9" cy="405.4" r="2.1" class="leader-dot"/>
+      <polyline points="610.9,405.4 610.9,428.2 802,428.2 802,674 838,674" class="leader"/>
+      <text x="844" y="671" class="c-head">SAVE</text>
+      <text x="844" y="684" class="c-body">Tap: Save now (auto-saves too).</text>
+      <text x="844" y="696" class="c-body">Hold: Reset algo (1s), instrument</text>
+      <text x="844" y="708" class="c-muted">(2s), or factory reset all (4s).</text>
+    </g>
+
+    <!-- 18. HOME -->
+    <g>
+      <circle cx="576.9" cy="405.4" r="2.1" class="leader-dot"/>
+      <polyline points="576.9,405.4 576.9,432.0 795,432.0 795,751 838,751" class="leader"/>
+      <text x="844" y="748" class="c-head">HOME</text>
+      <text x="844" y="761" class="c-body">Tap: Return to Home screen.</text>
+      <text x="844" y="773" class="c-em">Hold: HUSH (silence stuck notes).</text>
+    </g>
+
+    <!-- ===================================================================== -->
+    <!-- BOTTOM PANEL UNDER DEVICE: 16 BUILT-IN INSTRUMENTS REFERENCE          -->
+    <!-- ===================================================================== -->
+    <g transform="translate(36, 632)">
+      <rect x="0" y="0" width="748" height="156" rx="7" fill="#ffffff" stroke="#333333" stroke-width="0.9"/>
+      <text x="14" y="21" class="inst-title">THE 16 INSTRUMENTS (TURN PRESETS TO BROWSE · TURN ALGORITHM FOR 8 VARIATIONS EACH)</text>
+      <line x1="14" y1="28" x2="734" y2="28" stroke="#cccccc" stroke-width="0.7"/>
+
+      <!-- Col 1 (x=14, desc=82) -->
+      <text x="14" y="47" class="inst-name">1. HERMOSA</text>
+      <text x="82" y="47" class="inst-desc">dog vocals &amp; synth</text>
+      <text x="14" y="69" class="inst-name">2. ORBIT</text>
+      <text x="82" y="69" class="inst-desc">space synths</text>
+      <text x="14" y="91" class="inst-name">3. KOI</text>
+      <text x="82" y="91" class="inst-desc">handpan &amp; marimba</text>
+      <text x="14" y="113" class="inst-name">4. HAUNT</text>
+      <text x="82" y="113" class="inst-desc">spooky ambient</text>
+
+      <!-- Col 2 (x=202, desc=264) -->
+      <text x="202" y="47" class="inst-name">5. TIDE</text>
+      <text x="264" y="47" class="inst-desc">analog pad</text>
+      <text x="202" y="69" class="inst-name">6. PIPPA</text>
+      <text x="264" y="69" class="inst-desc">piano + lit key guide</text>
+      <text x="202" y="91" class="inst-name">7. BONK</text>
+      <text x="264" y="91" class="inst-desc">drum kit (1 per key)</text>
+      <text x="202" y="113" class="inst-name">8. URCHIN</text>
+      <text x="264" y="113" class="inst-desc">classic FM synth</text>
+
+      <!-- Col 3 (x=384, desc=450) -->
+      <text x="384" y="47" class="inst-name">9. TWANG</text>
+      <text x="450" y="47" class="inst-desc">harp, guitar, sitar, bass</text>
+      <text x="384" y="69" class="inst-name">10. LAVA</text>
+      <text x="450" y="69" class="inst-desc">wavefolder bass</text>
+      <text x="384" y="91" class="inst-name">11. KNOT</text>
+      <text x="450" y="91" class="inst-desc">additive bells</text>
+      <text x="384" y="113" class="inst-name">12. INK</text>
+      <text x="450" y="113" class="inst-desc">gliding lead</text>
+
+      <!-- Col 4 (x=568, desc=634) -->
+      <text x="568" y="47" class="inst-name">13. BARD</text>
+      <text x="634" y="47" class="inst-desc">lute, bagpipe, organ</text>
+      <text x="568" y="69" class="inst-name">14. TURBO</text>
+      <text x="634" y="69" class="inst-desc">80s tape synths</text>
+      <text x="568" y="91" class="inst-name">15. TILT</text>
+      <text x="634" y="91" class="inst-desc">8-bit pinball drums</text>
+      <text x="568" y="113" class="inst-name">16. PLUNK</text>
+      <text x="634" y="113" class="inst-desc">world &amp; tongue drums</text>
+
+      <line x1="14" y1="127" x2="734" y2="127" stroke="#dddddd" stroke-width="0.7"/>
+      <text x="14" y="144" class="c-muted"><tspan font-weight="700" fill="#111">Tip:</tspan> Press any menu button (<tspan font-weight="600" fill="#111">FX, SEL, ENV, LFO, GLO, ARP, SEQ</tspan>) a second time — or press <tspan font-weight="600" fill="#111">HOME</tspan> — to return to the visuals.</text>
+    </g>
+
+    <!-- Bottom footer -->
+    <line x1="36" y1="806" x2="1064" y2="806" stroke="#cccccc" stroke-width="0.7"/>
+    <text x="36" y="821" class="footer-txt">h1 Firmware for the M-VAVE FM-1 · Every menu page has 4 columns controlled by KNOB 1–4</text>
+    <text x="1064" y="821" class="footer-txt" text-anchor="end">Turn to Page 2 for Recording, Multi-Track Layers &amp; Updating →</text>
+  </svg>
+</section>
+
+<!-- ========================================================================= -->
+<!-- PAGE 2: RECORDING, MULTI-TRACK LAYERS, COMMON TASKS & FIRMWARE UPDATES   -->
+<!-- ========================================================================= -->
+<section class="page page2">
+  <header class="p2-header">
+    <div>
+      <h1>Recording, Multi-Track Layers &amp; Firmware Updates</h1>
+    </div>
+    <div class="sub">M-VAVE FM-1 · h1 Quick Manual · Page 2 of 4</div>
+  </header>
+
+  <div class="p2-grid">
+    <!-- ================= LEFT COLUMN: RECORDING & SEQUENCING ================= -->
+    <div class="col">
+      <!-- 1. FIRST LOOP -->
+      <div class="card emphasis">
+        <h2><span class="step-badge">1</span> Record Your First Loop</h2>
+        <ol>
+          <li><b>Pick sound &amp; tempo:</b> Turn <kbd>PRESETS</kbd> + <kbd>ALGORITHM</kbd> for your sound and <kbd>SELECT</kbd> for BPM. <i>(Press <kbd>SEQ</kbd> to set <b>BARS</b> 1–128 or <b>SNAP</b> quantize.)</i></li>
+          <li><b>Metronome:</b> Clicks while recording by default. Hold <kbd>GLO</kbd> to cycle <code>REC</code> / <code>ON</code> / <code>OFF</code>.</li>
+          <li><b>Record:</b> Tap <kbd>REC</kbd> to arm, then play. Recording starts on your first note and loops when the bars finish <i>(or tap <kbd>REC</kbd> early to close)</i>.</li>
+          <li><b>Pause &amp; save:</b> Tap <kbd>PLAY</kbd> to stop/resume. Loops <b>auto-save</b> on close <i>(wait 2s before power off)</i>.</li>
+        </ol>
+        <div class="flow-strip">
+          <div class="flow-step"><b>Tap REC</b>Arms loop</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step"><b>Play Notes</b>Starts on 1st key</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step"><b>Loops &amp; Saves</b>Closes at BARS</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step"><b>Tap PLAY</b>Stop / Resume</div>
+        </div>
+      </div>
+
+      <!-- 2. MULTI-TRACK / LAYERS -->
+      <div class="card emphasis">
+        <h2><span class="step-badge">2</span> Record Multiple Tracks (Layers 1–16)</h2>
+        <p><b>LAYERS is ON by default</b> <i>(toggle with <kbd>SEQ</kbd>+<kbd>REC</kbd>)</i>. Each new take becomes its own locked track (up to <b>16 layers</b>) keeping its own instrument, algorithm, knobs, envelope &amp; LFO.</p>
+        <ol>
+          <li><b>Switch sounds:</b> While playing <i>(or stopped!)</i>, turn <kbd>PRESETS</kbd> to a new instrument (e.g., drums on <b>BONK</b>, bass on <b>LAVA</b>). Screen flashes <code>REC: NEW LAYER</code>. <i>(Or tweak knobs on the same one!)</i></li>
+          <li><b>Record over it:</b> Tap <kbd>REC</kbd> and play your new track — nothing is erased!</li>
+          <li><b>Lock it in:</b> Tap <kbd>REC</kbd> when done (or let it auto-close) to add <b>Layer 2</b>. Repeat up to 16 layers!</li>
+        </ol>
+        <div class="note">
+          <b>Mix different lengths:</b> Change <b>BARS</b> on <kbd>SEQ</kbd> before recording. <b>Longer</b> (8 bars over 2-bar drums) repeats your drums out; <b>shorter</b> (2 bars over 16) auto-closes and repeats across the loop!
+        </div>
+      </div>
+
+      <!-- 3. MIXING & CLEARING TRACKS -->
+      <div class="card">
+        <h2><span class="step-badge">3</span> Mix, Mute, Solo &amp; Clear Tracks (Layer View)</h2>
+        <p><b>Hold <kbd>PLAY</kbd></b> to open <b>Layer View</b> — the <b>16 white keys</b> become <b>Layers 1–16</b> (lit = on, dim = muted, flashing = solo). Keep holding <kbd>PLAY</kbd> and:</p>
+        <div class="mini-grid">
+          <div class="mini-row"><b>Tap a white key</b><span>Mute / unmute that track</span></div>
+          <div class="mini-row"><b>Hold a white key</b><span>Solo that track (hold again = off)</span></div>
+          <div class="mini-row"><b>Hold white key + turn <kbd>SELECT</kbd></b><span>Adjust that track's volume</span></div>
+          <div class="mini-row"><b>Hold white key + tap <kbd>REC</kbd></b><span>Erase just that one track</span></div>
+        </div>
+        <div class="note">
+          <b>Quick Clear:</b> Hold <kbd>REC</kbd> (1s) to clear the current instrument. Keep holding <b>3s</b> until <code>TAP REC: CLEAR ALL</code>, then tap <kbd>REC</kbd> to wipe everything.
+        </div>
+      </div>
+
+      <!-- 4. SONG MODE & STEP MODE -->
+      <div class="two-up">
+        <div class="card soft">
+          <h2>Song Mode (Arrange Parts)</h2>
+          <ol>
+            <li>Hold <kbd>PLAY</kbd> and mute/unmute layers for a section.</li>
+            <li>Still holding <kbd>PLAY</kbd>, tap <kbd>OCT+</kbd> to save it <i>(up to 16; <kbd>OCT−</kbd> removes last)</i>.</li>
+            <li>Hold <kbd>PLAY</kbd> + tap <kbd>EDIT</kbd> to start/stop Song Mode.</li>
+          </ol>
+        </div>
+        <div class="card soft">
+          <h2>Step Sequencer (Grid Beats)</h2>
+          <ol>
+            <li>Hold <kbd>SEQ</kbd> to swap <b>LOOP ↔ STEP</b>.</li>
+            <li>Tap <kbd>REC</kbd> for step-write: press keys/chords per step, <kbd>EDIT</kbd> = rest, <kbd>SELECT</kbd> = cursor.</li>
+            <li>Tap <kbd>PLAY</kbd> to run. <i>(Layers work here too!)</i></li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= RIGHT COLUMN: EVERYDAY TIPS & FIRMWARE ================= -->
+    <div class="col">
+      <!-- 5. EVERYDAY TRICKS -->
+      <div class="card">
+        <h2>Handy Everyday Tips</h2>
+        <ul>
+          <li><b>Scale Lock (no wrong notes):</b> Press <kbd>SEL</kbd> → set <b>ROOT</b> &amp; <b>SCALE</b> (Major, Minor, Penta, Blues…). Every key now snaps to your scale.</li>
+          <li><b>Balance instrument volumes:</b> <kbd>MASTER</kbd> is global volume. Hold <kbd>EDIT</kbd> + turn <kbd>MASTER</kbd> or <kbd>SELECT</kbd> for just the current instrument's volume.</li>
+          <li><b>Extra pages:</b> Press <kbd>SEQ</kbd>, then turn <kbd>SELECT</kbd> clockwise for <b>MIDI</b>, <b>SETUP</b> <i>(key LED modes: Played / Seq / Scale)</i>, and <b>PLAY</b> <i>(Global FX, Max Vol cap, Transpose)</i>.</li>
+          <li><b>USB audio &amp; MIDI:</b> One USB data cable streams stereo mix (Ch 1–2) + 4 stems (Ch 3–10) and MIDI to a computer or phone.</li>
+          <li><b>Plug in a USB keyboard:</b> Hold <kbd>OCT−</kbd> + <kbd>OCT+</kbd> (1s) to switch USB to Host mode <i>(keyboard needs its own power or powered hub)</i>.</li>
+          <li><b>Panic &amp; Resets:</b> Hold <kbd>HOME</kbd> = silence stuck notes (<code>HUSH</code>). Hold <kbd>SAVE</kbd>: <b>1s</b> resets algorithm knobs, <b>2s</b> resets this instrument, <b>4s</b> resets all <i>(keeps your loop!)</i>.</li>
+        </ul>
+      </div>
+
+      <!-- 6. FLASHING NEW FIRMWARE -->
+      <div class="card emphasis" style="flex: 1; display: flex; flex-direction: column; justify-content: space-between;">
+        <div>
+          <h2>Updating or Installing Firmware</h2>
+          <p>Install new versions of <b>h1</b> (or try other FM-1 firmwares) right from your browser — no extra apps needed:</p>
+
+          <div class="url-box">
+            <a href="https://thefirmwarehub.com/">https://thefirmwarehub.com/</a>
+            <span>Use Chrome or Edge</span>
+          </div>
+
+          <h3>Before You Start</h3>
+          <ul>
+            <li>Charge the FM-1 and use a <b>USB data cable</b> <i>(charge-only cables won't work)</i>.</li>
+            <li><b>Backup note:</b> Updating <b>h1 → newer h1</b> keeps your data. Switching to a <i>different</i> firmware can wipe saved work — back up first if changing firmware.</li>
+          </ul>
+
+          <h3>4-Step Update Process</h3>
+          <ol>
+            <li>Switch the FM-1 <b>ON</b> and plug it into your computer via USB.</li>
+            <li>Open <a href="https://thefirmwarehub.com/" style="color:#111; font-weight:700;">thefirmwarehub.com</a> in <b>Chrome</b> or <b>Edge</b> and pick <b>h1</b> (or another firmware).</li>
+            <li>Click <b>Connect FM-1</b> and allow MIDI access when asked.</li>
+            <li>Click <b>Install</b> (~1 min). <b>Keep the cable plugged in</b> until the FM-1 restarts!</li>
+          </ol>
+        </div>
+
+        <div class="rescue-box">
+          <b>If anything goes wrong (Safety Net):</b><br>
+          • <b>Stopped halfway?</b> Replug USB and click <b>Install</b> again — it resumes.<br>
+          • <b>Won't boot?</b> After 2 failed starts it enters <b>SAFE MODE</b> (USB still works to reflash).<br>
+          • <b>No response?</b> Hold <kbd>REC</kbd> while powering <b>ON</b> (un-erasable ROM mode), then open <a href="https://thefirmwarehub.com/tools/rescue/" style="color:#111; font-weight:700;">thefirmwarehub.com/tools/rescue/</a>.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="p2-footer">
+    <span>M-VAVE FM-1 · Sheet 1 Back · Print double-sided (Landscape, flip on short edge) · See Sheet 2 (Pages 3–4) for Advanced Features</span>
+    <span>Online guide: <a href="https://jakehandy.com/h1">jakehandy.com/h1</a> · Firmware Hub: <a href="https://thefirmwarehub.com/">thefirmwarehub.com</a></span>
+  </footer>
+</section>
+
+<!-- ========================================================================= -->
+<!-- PAGE 3 (SHEET 2 FRONT): ADVANCED SOUND, MENUS, SONG & SEQUENCER           -->
+<!-- ========================================================================= -->
+<section class="page page2">
+  <header class="p2-header">
+    <div>
+      <h1>Advanced Features: Menus, Live Performance &amp; Sequencing</h1>
+    </div>
+    <div class="sub">M-VAVE FM-1 · h1 Advanced Reference · Page 3 of 4</div>
+  </header>
+
+  <div class="p2-grid" style="grid-template-columns: 1.24fr 1fr;">
+    <!-- ================= LEFT COLUMN: ALL 10 MENU PAGES + PLAY PAGE ================= -->
+    <div class="col">
+      <div class="card emphasis">
+        <h2>All 10 Settings Pages (Controlled by <kbd>KNOB 1</kbd>–<kbd>KNOB 4</kbd>)</h2>
+        <p>Press any menu button to open its page; turn <kbd>SELECT</kbd> to step through all pages. The last three (<b>MIDI</b>, <b>SETUP</b>, <b>PLAY</b>) have no dedicated button — press <kbd>SEQ</kbd> and turn <kbd>SELECT</kbd> clockwise to reach them.</p>
+        <table class="ref">
+          <thead>
+            <tr>
+              <th>Page</th>
+              <th>Knob 1</th>
+              <th>Knob 2</th>
+              <th>Knob 3</th>
+              <th>Knob 4</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="pg"><kbd>FX</kbd></td>
+              <td><b>ECHO</b> (0–100%)</td>
+              <td><b>TIME</b> (1/32–1/2)</td>
+              <td><b>SPACE</b> reverb</td>
+              <td><b>TONE</b> (−50 to +50)</td>
+            </tr>
+            <tr>
+              <td class="pg"><kbd>SEL</kbd> KEYS</td>
+              <td><b>ROOT</b> (C–B)</td>
+              <td><b>SCALE</b> (8 scales)</td>
+              <td><b>GLIDE</b> portamento</td>
+              <td><b>HOLD</b> (OFF/ON/ARP)</td>
+            </tr>
+            <tr>
+              <td class="pg"><kbd>ENV</kbd></td>
+              <td><b>ATTACK</b></td>
+              <td><b>DECAY</b></td>
+              <td><b>SUSTAIN</b></td>
+              <td><b>RELEASE</b></td>
+            </tr>
+            <tr>
+              <td class="pg"><kbd>LFO</kbd></td>
+              <td><b>SHAPE</b> (6 waves)</td>
+              <td><b>RATE</b></td>
+              <td><b>DEPTH</b></td>
+              <td><b>TO</b> (Pitch/K1–4/Lvl/Pan)</td>
+            </tr>
+            <tr>
+              <td class="pg"><kbd>GLO</kbd></td>
+              <td><b>TEMPO</b> (40–240)</td>
+              <td><b>SWING</b> (0–100%)</td>
+              <td><b>TUNE</b> fine pitch</td>
+              <td><b>BRIGHT</b> screen %</td>
+            </tr>
+            <tr>
+              <td class="pg"><kbd>ARP</kbd></td>
+              <td><b>MODE</b> (Up/Dn/Chord…)</td>
+              <td><b>RATE</b> (1/4–1/32)</td>
+              <td><b>RANGE</b> (1–4 oct)</td>
+              <td><b>GATE</b> note length</td>
+            </tr>
+            <tr>
+              <td class="pg"><kbd>SEQ</kbd></td>
+              <td><b>MODE</b> (LOOP/STEP)</td>
+              <td><b>BARS</b> (1–128)</td>
+              <td><b>METER</b> (4/4..7/8)</td>
+              <td><b>SNAP</b> (Loop) / <b>GRID</b> (Step)</td>
+            </tr>
+            <tr>
+              <td class="pg">MIDI <span class="pill-tag">→</span></td>
+              <td><b>CHAN</b> (ALL / 1–16)</td>
+              <td><b>BEND</b> (OFF/2/12)</td>
+              <td><b>WHEEL</b> (OFF/ON)</td>
+              <td><b>PEDAL</b> CC64 sustain</td>
+            </tr>
+            <tr>
+              <td class="pg">SETUP <span class="pill-tag">→</span></td>
+              <td><b>ANIM</b> visuals</td>
+              <td><b>EGGS</b> easter eggs</td>
+              <td><b>SCREEN</b> Auto/Fast/Safe</td>
+              <td><b>LEDS</b> Played/Seq/Scale</td>
+            </tr>
+            <tr>
+              <td class="pg">PLAY <span class="pill-tag">→</span></td>
+              <td><b>FX</b> (EACH / ALL)</td>
+              <td><b>MAX VOL</b> (100–20%)</td>
+              <td><b>KEY VEL</b> (127–32)</td>
+              <td><b>TRANSP</b> (−12..+12)</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="note">
+          <b>What's saved where:</b> Each of the 8 algorithms saves its own <b>KNOB 1–4</b>. Each instrument saves its own <b>FX, ENV, LFO, ARP</b> &amp; instrument volume. <b>KEYS, GLOBAL, MIDI, SETUP, PLAY</b> apply globally.
+        </div>
+      </div>
+
+      <div class="card" style="flex: 1;">
+        <h2>Performance &amp; Hidden Settings Worth Knowing</h2>
+        <ul>
+          <li><b>Shared FX across instruments (PLAY → FX: ALL):</b> Normally FX follows whichever instrument is in hand. Set <b>FX = ALL</b> so changing instruments (or layering) keeps one consistent echo &amp; reverb without jumps.</li>
+          <li><b>Kid/crowd volume cap (PLAY → MAX VOL):</b> Cap maximum loudness anywhere from 100% down to 20% so turning <kbd>MASTER</kbd> all the way up stays safe.</li>
+          <li><b>Instant key change (PLAY → TRANSP):</b> Shift the panel keys ±12 semitones while keeping your scale pattern &amp; lit keys in the same finger shape.</li>
+          <li><b>Key LED modes (SETUP → LEDS):</b> <b>PLAYED</b> lights keys you press; <b>SEQ</b> always shows step pattern lights; <b>SCALE</b> lights every note in your chosen scale (played keys go dark). <i>(<b>PIPPA</b> lights its own 10-key piano guide automatically!)</i></li>
+          <li><b>LFO targets (LFO → TO):</b> Don't stop at vibrato — point the LFO at <b>K1–K4</b> (shown by the instrument's actual knob names!), <b>LEVEL</b> (tremolo), or <b>PAN</b> (stereo autopan). <b>SHAPE: DRIFT</b> gives slow organic movement.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ================= RIGHT COLUMN: SONG, STEP, ARP, MASTER RING ================= -->
+    <div class="col">
+      <div class="card emphasis">
+        <h2>Song Mode — Turn Layers Into Full Arrangements</h2>
+        <p>Group different combinations of your layers into up to <b>16 parts</b> (intro, verse, chorus, drop) that play back automatically in sequence:</p>
+        <ol>
+          <li>Record your tracks as Layers 1–16 (e.g. drums, bass, chords, lead).</li>
+          <li><b>Hold <kbd>PLAY</kbd></b> and tap white keys to mute/unmute layers for <b>Part 1</b>.</li>
+          <li>Still holding <kbd>PLAY</kbd>, tap <kbd>OCT+</kbd> → screen shows <code>PART 1 ADDED</code>.</li>
+          <li>Change which layers are muted and tap <kbd>OCT+</kbd> again for Parts 2, 3, 4… <i>(Tap <kbd>OCT−</kbd> while holding <kbd>PLAY</kbd> to remove the last part.)</i></li>
+          <li>Hold <kbd>PLAY</kbd> + tap <kbd>EDIT</kbd> to turn Song Mode <b>ON</b> (title reads <code>SONG 2/4</code> as it advances one part each pass).</li>
+        </ol>
+        <div class="note">
+          <b>Good to know:</b> Soloing a layer still overrides Song Mode. Any new layer recorded <i>after</i> creating parts plays in all parts. Song Mode works in <b>STEP</b> mode too (advances every pattern cycle) and saves with your loop.
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Step Sequencer &amp; Arpeggiator Mastery</h2>
+        <ul>
+          <li><b>Step-Write vs. Live Punch-In (STEP mode):</b> Hold <kbd>SEQ</kbd> to switch to <b>STEP</b> (up to 64 steps, 8 notes/step). With playback <b>stopped</b>, tap <kbd>REC</kbd> and play single notes or chords — cursor advances automatically on key release (<kbd>EDIT</kbd> = rest, <kbd>SELECT</kbd> moves cursor). With playback <b>running</b> + <kbd>REC</kbd>, notes snap live to the nearest step!</li>
+          <li><b>Reading Step LEDs:</b> The 16 white keys show your pattern left-to-right (lit = has notes, inverted = playing step). Past 16 steps, each white key represents 2 steps.</li>
+          <li><b>Hands-free Arp Jams:</b> Set <kbd>SEL</kbd> → <b>HOLD = ARP</b>, then open <kbd>ARP</kbd> and pick a <b>MODE</b> (<code>UP</code>, <code>DOWN</code>, <code>UPDN</code>, <code>RAND</code>, <code>ORDER</code>, or <code>CHORD</code>). Tap a chord once and it keeps pulsing while both hands tweak <kbd>KNOB 1</kbd>–<kbd>4</kbd>!</li>
+          <li><b>Recording Arps to Loops:</b> With <b>LAYERS</b> on, recording while the arp runs captures every arpeggiated note directly into the layer — switch instruments afterward without losing the pattern.</li>
+        </ul>
+      </div>
+
+      <div class="card soft" style="flex: 1;">
+        <h2>How the Dual-Volume <kbd>MASTER</kbd> Ring Works</h2>
+        <p><kbd>MASTER</kbd> is a single analog knob controlling two volumes: <b>GLOBAL</b> (everything) and <b>INSTRUMENT</b> (hold <kbd>EDIT</kbd> + turn <kbd>MASTER</kbd> or <kbd>SELECT</kbd>).</p>
+        <p>After adjusting an instrument's volume with <kbd>MASTER</kbd>, the knob is no longer at your old <b>GLOBAL</b> position. To avoid sudden volume jumps, h1 <b>holds your global volume steady</b> — a tiny dot outside the ring shows where the knob sits — until you sweep <kbd>MASTER</kbd> back through it to pick it up again. <i>(Tip: use <kbd>EDIT</kbd> + <kbd>SELECT</kbd> for click-by-click volume without touching <kbd>MASTER</kbd>!)</i></p>
+      </div>
+    </div>
+  </div>
+
+  <footer class="p2-footer">
+    <span>M-VAVE FM-1 · Sheet 2 Front · Advanced Menus, Performance &amp; Sequencing</span>
+    <span>Turn over (Page 4) for USB Stems, MIDI, Host Mode &amp; Full Instrument Reference →</span>
+  </footer>
+</section>
+
+<!-- ========================================================================= -->
+<!-- PAGE 4 (SHEET 2 BACK): USB AUDIO/MIDI + COMPLETE 16-INSTRUMENT REFERENCE -->
+<!-- ========================================================================= -->
+<section class="page page2">
+  <header class="p2-header">
+    <div>
+      <h1>USB Audio Stems, MIDI Setup &amp; Complete Instrument Reference</h1>
+    </div>
+    <div class="sub">M-VAVE FM-1 · h1 Advanced Reference · Page 4 of 4</div>
+  </header>
+
+  <!-- TOP HALF: USB AUDIO STEMS + MIDI/HOST -->
+  <div class="p4-top">
+    <div class="card emphasis">
+      <h2>USB Audio (10-Channel Stems) &amp; Loop MIDI Export</h2>
+      <p>Plug into a Mac, PC, or phone with one <b>USB data cable</b>. The FM-1 appears as a <b>10-channel, 44.1 kHz audio input</b> <i>(recording input only — computer audio does not play back through the FM-1)</i>:</p>
+      <table class="ref">
+        <thead>
+          <tr><th>USB Ch.</th><th>What's Recorded</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="pg">Ch 1 – 2</td><td><b>Full Stereo Mix</b> — same as speaker/headphones, with ECHO, SPACE, TONE &amp; click</td></tr>
+          <tr><td class="pg">Ch 3 – 4</td><td><b>Stem 1</b> (dry) — 1st recorded layer's instrument <i>(or live instrument if no loop)</i></td></tr>
+          <tr><td class="pg">Ch 5 – 6</td><td><b>Stem 2</b> (dry) — next distinct instrument in Layer View order</td></tr>
+          <tr><td class="pg">Ch 7 – 8</td><td><b>Stem 3</b> (dry) — third distinct instrument</td></tr>
+          <tr><td class="pg">Ch 9 – 10</td><td><b>Stem 4</b> (dry) — all remaining instruments combined</td></tr>
+        </tbody>
+      </table>
+      <div class="note">
+        <b>DAW &amp; Export Tips:</b> Stereo apps automatically grab Ch 1–2. Muted layers keep their stem slot so DAW tracks don't shift. Split a 10-ch WAV with <code>tools/h1_stems.py</code>. Export your loop as a multi-track <code>.mid</code> by sending SysEx <code>F0 7D 68 31 4C F7</code> over USB-MIDI and converting with <code>tools/h1_loop_mid.py</code>.
+      </div>
+    </div>
+
+    <div class="card emphasis">
+      <h2>MIDI Control &amp; Standalone USB Keyboard Host</h2>
+      <ul>
+        <li><b>MIDI In (USB or 3.5mm TRS jack):</b> Plays the current instrument with full velocity expression (~20 dB soft-to-loud &amp; brighter when hit harder). Recorded loops &amp; steps preserve MIDI velocity!</li>
+        <li><b>External CC Control:</b> Send <b>CC 20–23</b> to automate <b>KNOB 1–4</b> from a DAW or controller; <b>CC 123</b> silences all notes.</li>
+        <li><b>Expressive MIDI (MIDI page):</b> Enable <b>BEND</b> (±2 or ±12 semitones), <b>WHEEL</b> (mod wheel depth), <b>PEDAL</b> (CC 64 sustain), or lock <b>CHAN</b> to 1–16.</li>
+        <li><b>MIDI Out (USB only, Ch 1 or CHAN):</b> Sends notes from the keys, arp, and sequencer plus <b>KNOB 1–4</b> as CC 20–23. Incoming MIDI notes are never echoed back out (no feedback loops).</li>
+        <li><b>USB Keyboard Without a Computer (Host Mode):</b> Hold <kbd>OCT−</kbd> + <kbd>OCT+</kbd> for <b>1 sec</b> until the screen says <code>USB HOST</code>. Plug in a USB-MIDI controller — its name pops up on screen! <i>(FM-1 supplies no USB power: use a self-powered keyboard, powered USB hub, or powered OTG splitter. Reboots back to computer mode automatically.)</i></li>
+      </ul>
+      <div class="note">
+        <b>Engine Limits:</b> 8-voice polyphony shared across all layers · Loops hold up to <b>1,024 notes</b> across 16 layers (screen flashes <code>LOOP FULL</code>) · Auto-saves loops on take close and instrument edits once audio goes quiet.
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM HALF: FULL 16-INSTRUMENT KNOBS & ALGORITHMS TABLE -->
+  <div class="card" style="flex: 1; display: flex; flex-direction: column;">
+    <h2 style="margin-bottom: 3.5pt;">Complete 16-Instrument Cheat Sheet — Knobs (K1 · K2 · K3 · K4) &amp; Algorithms</h2>
+    <div class="inst-grid-2">
+      <table class="inst-ref">
+        <thead>
+          <tr><th>Instrument</th><th>Knobs (K1 · K2 · K3 · K4)</th><th>Algorithms (turn ALGORITHM)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="iname">1. HERMOSA</td><td class="iknobs">BITE · ZOOM · COZY · WAG</td><td class="ialgos">WOOF, GROWL, HOWL, YIP, BOOF, SQUEAK, WAVE, MEOW</td></tr>
+          <tr><td class="iname">2. ORBIT</td><td class="iknobs">SWEEP · SPIN · SHIMMER · GRAVITY</td><td class="ialgos">NEBULA, DRIFT, PULSAR, COMET, QUASAR, RADIO, WARP, HOLE</td></tr>
+          <tr><td class="iname">3. KOI</td><td class="iknobs">MALLET · RIPPLE · LINGER · SINK</td><td class="ialgos">PAN, TONGUE, KALIMBA, MARIMBA, DROPS, GAMELAN, BOWL, RAIN</td></tr>
+          <tr><td class="iname">4. HAUNT</td><td class="iknobs">FOG · DREAD · SHIVER · DEPTH</td><td class="ialgos">SEANCE, CRYPT, WRAITH, STATIC, CHOIR, BELLS, DEEP, VOID</td></tr>
+          <tr><td class="iname">5. TIDE</td><td class="iknobs">GLOW · HALO · DRIFT · SURGE</td><td class="ialgos">MOON, SUN, ECLIPSE, AURORA, STORM, FOG, COMET, ABYSS</td></tr>
+          <tr><td class="iname">6. PIPPA</td><td class="iknobs">TONE · WARMTH · DECAY · HAMMER</td><td class="ialgos">10 lit key guides: C/D/F/F#/G MAJ &amp; C/D/E/F#/A MIN</td></tr>
+          <tr><td class="iname">7. BONK</td><td class="iknobs">TUNE · DECAY · PUNCH · DIRT</td><td class="ialgos">BOOM, SNAP, DUST, WOOD, TIN, TABLA, ZAP, JUNK</td></tr>
+          <tr><td class="iname">8. URCHIN</td><td class="iknobs">RATIO · DEPTH · FUZZ · TAIL</td><td class="ialgos">KEYS, BELL, BASS, BRASS, ORGAN, GLASS, METAL, CHAOS</td></tr>
+        </tbody>
+      </table>
+      <table class="inst-ref">
+        <thead>
+          <tr><th>Instrument</th><th>Knobs (K1 · K2 · K3 · K4)</th><th>Algorithms (turn ALGORITHM)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="iname">9. TWANG</td><td class="iknobs">DAMP · PICK · TONE · BUZZ</td><td class="ialgos">HARP, NYLON, TWELVE, SITAR, BANJO, KOTO, BASS, BOW</td></tr>
+          <tr><td class="iname">10. LAVA</td><td class="iknobs">FOLD · HEAT · LEAN · SUB</td><td class="ialgos">MOLTEN, ACID, SQUARE, GROWL, REED, HOLLOW, SHRED, QUAKE, HOOVER</td></tr>
+          <tr><td class="iname">11. KNOT</td><td class="iknobs">BLOOM · RING · TWIST · WARP</td><td class="ialgos">PURE, BELL, GLASS, ORGAN, GONG, BOX, CHIME, VOID</td></tr>
+          <tr><td class="iname">12. INK</td><td class="iknobs">SLIDE · SHAKE · PRESS · DRY</td><td class="ialgos">BRUSH, REED, FLUTE, ERHU, WHISTLE, THEREMIN, FUZZ, GLITCH</td></tr>
+          <tr><td class="iname">13. BARD</td><td class="iknobs">DRONE · COURSE · BITE · AGE</td><td class="ialgos">LUTE, HARP, PSALTERY, GURDY, REBEC, SHAWM, BAGPIPE, ORGAN</td></tr>
+          <tr><td class="iname">14. TURBO</td><td class="iknobs">CHORUS · TAPE · GLARE · DRIVE</td><td class="ialgos">CRUISE, KEYS, SLAP, BRASS, MALL, LEAD, ARCADE, NIGHT</td></tr>
+          <tr><td class="iname">15. TILT</td><td class="iknobs">TUNE · DECAY · BOUNCE · BITS</td><td class="ialgos">8BIT, ANALOG, HOUSE, FM, ZAP, GLITCH, CLICK, RAVE</td></tr>
+          <tr><td class="iname">16. PLUNK</td><td class="iknobs">TUNE · DECAY · WIND · STORM</td><td class="ialgos">WORLD, HANDS, HALL, SHOP, CHIME, TAPE, TINY, DICE</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <footer class="p2-footer">
+    <span>M-VAVE FM-1 · Sheet 2 Back · Print double-sided (Landscape, flip on short edge) for a 2-sheet complete manual</span>
+    <span>Online guide: <a href="https://jakehandy.com/h1">jakehandy.com/h1</a> · Firmware Hub: <a href="https://thefirmwarehub.com/">thefirmwarehub.com</a></span>
+  </footer>
+</section>
+
+</body>
+</html>

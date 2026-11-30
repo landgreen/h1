@@ -19,7 +19,7 @@ static struct {
 static f32 ink_last = 60.0f;
 static volatile f32 ink_pitch[NVOICE];
 
-static void ink_block(const Blk *b)
+static SMALL void ink_block(const Blk *b)
 {
     I.algo = b->algo;
     I.kslide = onepole_k(0.004f + 0.45f * b->k[0] * b->k[0] * (b->algo == 5 ? 2.5f : 1.0f), b->sr / (f32)CTRL);
@@ -28,7 +28,7 @@ static void ink_block(const Blk *b)
     I.dry = b->k[3];
 }
 
-static void ink_note(Voice *v, const Blk *b)
+static SMALL void ink_note(Voice *v, const Blk *b)
 {
     (void)b;
     if (!v->u[0]) v->u[0] = 0x1B2C3D4Fu + v->idx * 6151u;

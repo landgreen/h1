@@ -851,7 +851,7 @@ static APART void holds(void)
     if ((btn_held & (1u << H1_BTN_SAVE)) && !btn_fired[H1_BTN_SAVE] && now - btn_ms[H1_BTN_SAVE] > HOLD_RESET_ALGO) {
         int i;
         btn_fired[H1_BTN_SAVE] = 1;
-        knobs_default(st.inst, st.ip[st.inst].algo);
+        knobs_default(st.inst, insts[st.inst] == &inst_pip ? 0 : st.ip[st.inst].algo);
         for (i = 0; i < 4; i++)
             knob_touch[i] = 0.0f;                /* (the strip shows where they went) */
         toast(insts[st.inst]->algo[st.ip[st.inst].algo], 0, 0, " RESET", -1);
@@ -1197,21 +1197,28 @@ static void draw_hud(void)
     }
 }
 
-static void draw_toast(void)
+static SMALL void draw_toast(void)
 {
-    f32 a = 1.0f - smooth01((toast_t - 0.9f) / 0.35f), y = 206.0f, w;
-    int i;
+    f32 a = 1.0f - smooth01((toast_t - 0.9f) / 0.35f), y = 206.0f, w, sp = 11.0f;
+    int i, n = NALGOS(st.inst);
     if (a <= 0.01f || !toast_s[0])
         return;
+    if (n > 9)
+        sp = 10.0f;
     w = g_text_w(toast_s, 15.0f);
+    if (toast_pips >= 0) {
+        f32 pw = (f32)(n - 1) * sp + 12.0f;
+        if (pw > w)
+            w = pw;
+    }
     g_mode(G_PAINT);
     g_rect(120.0f - w * 0.5f - 10.0f, y - 8.0f, w + 20.0f, toast_pips >= 0 ? 42.0f : 31.0f, 0.0f);
     g_mode(G_MAX);
     g_dim(a);
     g_text(120.0f, y, toast_s, 15.0f, 2.0f, 1.0f, 1);
     if (toast_pips >= 0)
-        for (i = 0; i < NALGOS(st.inst); i++) {
-            f32 x = 120.0f + ((f32)i - 0.5f * (f32)(NALGOS(st.inst) - 1)) * 11.0f;
+        for (i = 0; i < n; i++) {
+            f32 x = 120.0f + ((f32)i - 0.5f * (f32)(n - 1)) * sp;
             if (i == toast_pips) g_disc(x, y + 26.0f, 3.2f, 1.0f);
             else g_disc(x, y + 26.0f, 1.4f, 0.55f);
         }
@@ -1670,7 +1677,7 @@ const uint8_t *h1_framebuffer(void) { return g_fb; }
 const uint16_t *h1_palette(void) { return pal; }
 
 /* ---- lights ----------------------------------------------------------------------------- */
-uint32_t h1_key_leds(void)
+SMALL uint32_t h1_key_leds(void)
 {
     uint32_t m;
     /* The sequencer has the keys on the SEQ page and while steps are written; elsewhere they show what
@@ -1679,6 +1686,8 @@ uint32_t h1_key_leds(void)
         return layview_leds();
     if ((page == PG_SEQ || seq.write || opt[OPT_LEDS] == 1) && eng_seq_leds(&m, page == PG_SEQ, fractf(tsec * 2.2f) < 0.6f))
         return m;
+    if (insts[st.inst] == &inst_pip)             /* PIPPA: illuminate the keys belonging to the selected musical key */
+        return pip_key_leds(53 + 12 * st.octave + opt[OPT_TRANS] - TRANS_MID) ^ eng_sounding_lo();
     if (opt[OPT_LEDS] == 2) {                    /* LEDS SCALE (0.4.0): the keys in the scale lit, a played one dark */
         int k, n;
         for (m = 0, k = 0; k < H1_NKEYS; k++) {

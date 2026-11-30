@@ -118,7 +118,7 @@ static Heard take(int kind, int i, int v)
         go(1500);
     } else if (kind == T_TURNED) {               /* the same keys, and the volume taken from full to v at a stroke */
         h1_key(5, 1); h1_key(9, 1); h1_key(12, 1);
-        go(700);
+        go(!strcmp(insts[i]->name, "HERMOSA") ? 60 : 700);
         listen();
         if (v < 100)
             set_vol_now(v);

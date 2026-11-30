@@ -83,7 +83,7 @@ static struct {
 } K;
 static uint32_t hat_gen;
 
-static void tilt_block(const Blk *b)
+static SMALL void tilt_block(const Blk *b)
 {
     K.algo = b->algo & 7;
     K.tune = (b->k[0] - 0.5f) * 24.0f;
@@ -93,7 +93,7 @@ static void tilt_block(const Blk *b)
     K.gap = b->sr * 7.5f / clampf(b->bpm, 30.0f, 300.0f);      /* a thirty-second note, in samples */
 }
 
-static void tilt_note(Voice *v, const Blk *b)
+static SMALL void tilt_note(Voice *v, const Blk *b)
 {
     int type = v->note % 12, i;
     (void)b;

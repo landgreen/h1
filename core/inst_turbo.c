@@ -19,7 +19,7 @@ static struct {
 } T;
 static f32 wow_ph, flut_ph, step_ph;
 
-static void turbo_block(const Blk *b)
+static SMALL void turbo_block(const Blk *b)
 {
     f32 dt = b->step;
     T.algo = b->algo;
@@ -34,7 +34,7 @@ static void turbo_block(const Blk *b)
     T.step = step_ph;
 }
 
-static void turbo_note(Voice *v, const Blk *b)
+static SMALL void turbo_note(Voice *v, const Blk *b)
 {
     int i;
     (void)b;

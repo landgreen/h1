@@ -63,7 +63,7 @@ static struct {
 } K;
 static uint32_t dice = 0x51D1CEu;
 
-static void plunk_block(const Blk *b)
+static SMALL void plunk_block(const Blk *b)
 {
     K.algo = b->algo & 7;
     K.tune = (b->k[0] - 0.5f) * 24.0f;
@@ -73,7 +73,7 @@ static void plunk_block(const Blk *b)
     K.wow = tsin(b->time * 0.7f) + 0.5f * tsin(b->time * 2.3f);
 }
 
-static void plunk_note(Voice *v, const Blk *b)
+static SMALL void plunk_note(Voice *v, const Blk *b)
 {
     int type = v->note % 12, kit = K.algo < NKIT ? K.algo : (K.algo == 5 ? 0 : 1);
     const Slot *sl = &KITS[kit][type];

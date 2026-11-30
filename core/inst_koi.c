@@ -36,7 +36,7 @@ static struct {
 } K;
 static f32 sink_l[2], sink_r[2];
 
-static void koi_block(const Blk *b)
+static SMALL void koi_block(const Blk *b)
 {
     K.algo = b->algo;
     K.mallet = b->k[0];
@@ -46,7 +46,7 @@ static void koi_block(const Blk *b)
     K.lmul = exp2fx((K.linger - 0.5f) * 4.0f);
 }
 
-static void koi_note(Voice *v, const Blk *b)
+static SMALL void koi_note(Voice *v, const Blk *b)
 {
     int i;
     (void)b;
@@ -279,7 +279,7 @@ static void fish_move(Fish *f, int i, int algo, f32 R, f32 lev, f32 dt, uint32_t
     }
 }
 
-static void fish_draw(const Fish *f, int i, f32 R, f32 dim, f32 linger)
+static APART void fish_draw(const Fish *f, int i, f32 R, f32 dim, f32 linger)
 {
     f32 D[NJ][2], Q[NJ][2], a = f->fa * dim, tri[6], sw, bx, by, px, py, fl, live = sat(f->sp * (1.0f / 40.0f));
     int j, s, style = i & 3, small = R < 4.0f, ntr;
@@ -419,7 +419,7 @@ static void strike_at(f32 pitch, f32 hard, int algo, int nfish)
         }
 }
 
-static void pad_draw(int i, f32 t, f32 ripple)
+static APART void pad_draw(int i, f32 t, f32 ripple)
 {
     f32 x = PAD[i][0], y = PAD[i][1], r = PAD[i][2] * (1.0f + 0.05f * pad_kick[i] * sin_turns(t * 2.2f + (f32)i)), no = PAD[i][3] + 0.015f * sin_turns(t * 0.05f + (f32)i * 0.3f), tri[6];
     int j;

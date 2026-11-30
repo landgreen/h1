@@ -47,7 +47,7 @@ static struct {
 } T;
 static f32 dc_y;
 
-static void twang_block(const Blk *b)
+static SMALL void twang_block(const Blk *b)
 {
     const TAlgo *a = &TA[b->algo];
     f32 d = b->k[0], p = b->k[1], t = b->k[2];
@@ -67,7 +67,7 @@ static void twang_block(const Blk *b)
     T.drone = mtof(48.0f + (f32)st.keys[0] + b->bend);
 }
 
-static void twang_note(Voice *v, const Blk *b)
+static SMALL void twang_note(Voice *v, const Blk *b)
 {
     const TAlgo *a = &TA[T.algo];
     f32 pitch = v->target + b->bend + a->transpose;
