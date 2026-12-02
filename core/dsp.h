@@ -7,7 +7,7 @@ extern f32 sin_tab[SIN_N + 1];
 void dsp_init(void);
 
 /* sin(2*pi*t) from the table, t in turns, any value */
-static inline f32 tsin(f32 t)
+static inline H1_HOT f32 tsin(f32 t)
 {
     f32 x;
     int32_t i;
@@ -24,7 +24,7 @@ static inline f32 tsin(f32 t)
 static inline f32 mtof(f32 n) { return 440.0f * exp2fx((n - 69.0f) * (1.0f / 12.0f)); }
 
 /* the polynomial band-limited step: subtract at a saw's wrap, add/subtract at a pulse's edges */
-static inline f32 blep(f32 t, f32 dt)
+static inline H1_HOT f32 blep(f32 t, f32 dt)
 {
     if (t < dt) {
         t /= dt;
@@ -36,8 +36,8 @@ static inline f32 blep(f32 t, f32 dt)
     }
     return 0.0f;
 }
-static inline f32 saw_bl(f32 ph, f32 dt) { return 2.0f * ph - 1.0f - blep(ph, dt); }
-static inline f32 pulse_bl(f32 ph, f32 dt, f32 duty)
+static inline H1_HOT f32 saw_bl(f32 ph, f32 dt) { return 2.0f * ph - 1.0f - blep(ph, dt); }
+static inline H1_HOT f32 pulse_bl(f32 ph, f32 dt, f32 duty)
 {
     f32 p2 = ph + 1.0f - duty;
     if (p2 >= 1.0f) p2 -= 1.0f;
@@ -68,7 +68,7 @@ static inline void svf_set(Svf *f, f32 fc, f32 q, f32 isr)
     } while (0)
 
 /* white noise from a 32-bit state */
-static inline f32 noise_s(uint32_t *s) { return (f32)(int32_t)rng_next(s) * (1.0f / 2147483648.0f); }
+static inline H1_HOT f32 noise_s(uint32_t *s) { return (f32)(int32_t)rng_next(s) * (1.0f / 2147483648.0f); }
 
 /* a one-pole coefficient for a time constant in seconds, used once per control block */
 static inline f32 onepole_k(f32 seconds, f32 rate)

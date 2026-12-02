@@ -1,7 +1,7 @@
 /* h1 - graphics primitives. See gfx.h. */
 #include "gfx.h"
 
-#ifdef H1_DEVICE
+#if defined(H1_DEVICE) && !defined(__APPLE__)   /* (macOS host build: Mach-O takes no ELF section) */
 uint32_t g_fb_w[FB_W * FB_H / 4] __attribute__((section(".pool")));
 #else
 uint32_t g_fb_w[FB_W * FB_H / 4];
@@ -461,7 +461,7 @@ void g_line(f32 x0, f32 y0, f32 x1, f32 y1, f32 w, f32 a) { line_seg(x0, y0, x1,
  * go. However often the path crosses itself, each pixel is cleared once: a 9-wide g_line with no ink
  * went over every pixel of a tangled cord five and six times, and that was most of its frame. */
 #define BED_WORDS ((FB_W + 31) / 32)
-#ifdef H1_DEVICE
+#if defined(H1_DEVICE) && !defined(__APPLE__)   /* (macOS host build: Mach-O takes no ELF section) */
 static uint32_t bed[FB_H * BED_WORDS] __attribute__((section(".pool")));
 #else
 static uint32_t bed[FB_H * BED_WORDS];

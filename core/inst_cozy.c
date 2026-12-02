@@ -60,7 +60,7 @@ static SMALL void cozy_note(Voice *v, const Blk *b)
 }
 
 /* Fleshy asymmetric canine glottal pulse (ph in 0..1, open quotient oq) */
-static inline f32 dog_glottal(f32 ph, f32 oq, f32 bite, f32 *open_gate)
+static inline H1_HOT f32 dog_glottal(f32 ph, f32 oq, f32 bite, f32 *open_gate)
 {
     if (ph < oq) {
         f32 t = ph / oq;
@@ -77,134 +77,96 @@ static inline f32 dog_glottal(f32 ph, f32 oq, f32 bite, f32 *open_gate)
     }
 }
 
-/* Core zero-drone canine bark engine shared by WOOF, YIP, BOOF, PACK, and KIT bark hits */
-#ifdef __clang__
-#define NOINL __attribute__((noinline, minsize))
-#else
-#define NOINL
-#endif
+/* The sound of each algorithm is a function of its own, built small (SNUG: there is no room in the app slot
+ * for all eight built for speed). What their sample loops call is always inlined, so they make no calls. */
+#define NOINL SNUG
 
-static NOINL void bark_core(Voice *v, const Blk *b, f32 *out, int n,
-                      f32 pitch_in, f32 size_bias, f32 dur_scale, f32 closed_muf,
-                      f32 rasp_add, f32 swoop_scale, f32 chest_add, int burst_n)
+/* Core melodic canine bark engine shared by WOOF (0), YIP (1), and BOOF (2).
+ * Exact 12-TET tuning with an explosive canine bark transient that locks cleanly onto
+ * the played note and blooms into a tuned vocal/harmonic decay (zero idle drone!).
+ *   mode 0 — WOOF: warm woody Rhodes/brass-like vocal resonance
+ *   mode 1 — YIP:  snappy puppy-marimba harmonic pluck
+ *   mode 2 — BOOF: deep closed-muzzle 808 sub-dog bass
+ */
+static NOINL void bark_core(Voice *v, const Blk *b, f32 *out, int n, int mode)
 {
     f32 isr = b->isr, dt = (f32)n * isr;
     f32 k_bite = C.bite, k_zoom = C.zoom, k_cozy = C.cozy, k_wag = C.wag;
     f32 vsc = VEL_FM(v);
-    int b_idx = (int)v->s[13];
-    f32 pitch = pitch_in;
-    f32 sz, small, dur, b_age, u;
-    f32 rise, fall, sw, dp, p_eff, f0;
-    f32 jaw, onset_g, r_var, muf_sc, f1, f2_big_mid, f2_small, f2, f3;
-    f32 tilt_fc, tilt_k, v_att, v_dec, v_end, v_env, onset_air, tail_air;
-    f32 rasp, turb_lvl, oq, bite, master_end;
-    f32 p0, psub, pbi, cyc_p, cyc_a, tilt, dc;
+    f32 pitch = v->pitch + b->bend;
+    f32 sz = mode == 1 ? 0.12f : (mode == 2 ? 0.92f : clampf((72.0f - pitch) * (1.0f / 32.0f), 0.15f, 0.85f));
+    f32 small = sat((0.45f - sz) * (1.0f / 0.45f));
+    f32 b_dur = (mode == 1 ? 0.088f : (mode == 2 ? 0.155f : 0.130f)) * (0.94f + 0.12f * v->r1);
+    f32 b_age = v->s[12], u = b_age / b_dur;
+    f32 tail_dec, tail_env, b_env, onset_air, jaw, onset_g;
+    f32 flick_up, flick_pre, sw, dp, vib, f0, f_pure;
+    f32 vt, muf_sc, f1, f2, f3, tilt_fc, tilt_k, rasp, oq, bite;
+    f32 p0, p_body, p_sub, cyc_p, cyc_a, tilt, dc;
     uint32_t cyc;
-    Svf sf1, sf2, sf3, sbr;
+    Svf sf1, sf2, sf3;
     int i;
 
-    /* PACK / DOUBLE-ARF: each staggered dog in the burst has its own pitch & size! */
-    if (b_idx > 0) {
-        static const f32 POFF[4] = {0.0f, 5.5f, -6.0f, 9.0f};
-        static const f32 SBOFF[4] = {0.0f, -0.28f, 0.32f, -0.45f};
-        int m = b_idx & 3;
-        if (burst_n > 1) {
-            pitch += POFF[m] + (v->r2 - 0.5f) * 3.0f;
-            size_bias += SBOFF[m];
-        } else {
-            pitch += (b_idx & 1) ? 1.2f : -0.4f;
-        }
-    }
-
-    sz = clampf((74.0f - pitch) * (1.0f / 32.0f) + size_bias, 0.0f, 1.0f);
-    small = sat((0.45f - sz) * (1.0f / 0.45f));
-    dur = lerpf(0.085f, 0.185f, sz) * dur_scale * (0.90f + 0.20f * v->r1);
-    b_age = v->s[12];
-    u = b_age / dur;
-
-    /* Auto-burst for PACK / DOUBLE-ARF, or excited hold-repeat when ZOOM > 55% */
-    if (burst_n > 1 && b_idx + 1 < burst_n) {
-        f32 gap = lerpf(0.095f, 0.040f, k_zoom) * (0.85f + 0.30f * v->r1);
-        if (b_age > dur * 0.78f + gap) {
+    /* Excited hold-repeat barks when ZOOM > 55% */
+    if (v->gate && k_zoom > 0.55f) {
+        f32 rep_gap = lerpf(0.28f, 0.10f, sat((k_zoom - 0.55f) * (1.0f / 0.45f))) * lerpf(0.75f, 1.18f, sz);
+        if (b_age > b_dur + rep_gap) {
             b_age = 0.0f; u = 0.0f;
             v->s[13] += 1.0f;
             v->r1 = rng_f(&v->u[0]);
             v->r2 = rng_f(&v->u[0]);
             v->ph[0] = 0.0f;
-            v->pan = clampf((v->r1 - 0.5f) * (0.7f + 0.9f * k_wag), -0.85f, 0.85f);
-        }
-    } else if (v->gate && ((burst_n > 1 && k_zoom > 0.45f) || (burst_n == 1 && k_zoom > 0.55f))) {
-        f32 thr = burst_n > 1 ? 0.45f : 0.55f;
-        f32 rep_gap = lerpf(0.28f, 0.10f, sat((k_zoom - thr) / (1.0f - thr))) * lerpf(0.75f, 1.18f, sz);
-        if (b_age > dur + rep_gap) {
-            b_age = 0.0f; u = 0.0f;
-            v->s[13] += 1.0f;
-            v->r1 = rng_f(&v->u[0]);
-            v->r2 = rng_f(&v->u[0]);
-            v->ph[0] = 0.0f;
-            if (burst_n > 1)
-                v->pan = clampf((v->r1 - 0.5f) * (0.7f + 0.9f * k_wag), -0.85f, 0.85f);
         }
     }
 
-    if (u > 1.25f) {
+    tail_dec = (mode == 1 ? 7.2f : (mode == 2 ? 4.0f : 4.6f)) * (0.85f + 0.35f * k_zoom);
+    tail_env = smooth01(b_age * 24.0f) * exp2fx(-b_age * tail_dec);
+
+    /* Completely silent once the tuned decay finishes (zero drone!) */
+    if (tail_env < 0.0005f && u > 1.35f) {
         for (i = 0; i < n; i++)
             out[i] = 0.0f;
         v->s[12] = b_age + dt;
         return;
     }
 
-    /* 1. Tight animal pitch arch */
-    rise = smooth01(u * (5.2f + 1.6f * small));
-    fall = smooth01((u - 0.18f) * (1.50f + 0.30f * small));
-    sw = (0.62f + 0.72f * minf(k_zoom * 1.4f, 1.0f)) * swoop_scale;
-    dp = (-lerpf(0.85f, 1.7f, sz) + lerpf(3.3f, 3.9f, sz) * rise - lerpf(3.6f, 5.8f, sz) * fall) * sw;
+    /* 1. Musical canine pitch: fast upward bark flick, then LOCKS cleanly on 0.0 st! */
+    sw = 0.65f + 0.70f * minf(k_zoom * 1.4f, 1.0f);
+    flick_up = smooth01(u * 7.0f) * (1.0f - smooth01((u - 0.16f) * 3.2f));
+    flick_pre = -1.2f * (1.0f - smooth01(u * 9.0f));
+    dp = (flick_pre + (mode == 1 ? 2.4f : (mode == 2 ? 1.5f : 2.0f)) * flick_up) * sw;
+    vib = smooth01((b_age - 0.08f) * 5.0f) * (0.04f + 0.22f * k_wag) * tsin(v->ph[4]);
 
-    p_eff = pitch + k_wag * (v->r2 - 0.5f) * 1.4f;
-    if (p_eff < 42.0f) p_eff = 42.0f + (p_eff - 42.0f) * 0.42f;
-    if (p_eff > 75.0f) p_eff = 75.0f + (p_eff - 75.0f) * 0.48f;
-    f0 = mtof(p_eff + dp);
+    /* Exact 12-TET tuning across the keyboard! */
+    f0 = mtof(clampf(pitch + dp + vib, 24.0f, 100.0f));
+    f_pure = mtof(clampf(pitch + vib, 24.0f, 100.0f));
 
-    /* 2. Canine vocal-tract formants (W-OO-F / R-AH-F / Y-AE-P) */
-    jaw = smooth01(u * 6.0f) * (1.0f - 0.82f * smooth01((u - 0.26f) * 1.65f));
-    onset_g = 1.0f - smooth01(u * 4.8f);
-    r_var = (0.94f + 0.12f * v->r2) * (1.0f + k_wag * (v->r1 - 0.5f) * 0.14f);
-    muf_sc = exp2fx(-maxf(0.0f, k_cozy - 0.15f) * 0.85f - closed_muf * 0.95f);
+    /* 2. Canine vocal-tract formants tracking gently with note pitch */
+    b_env = (u < 1.35f) ? (smooth01((u - 0.01f) * 18.0f) * exp2fx(-maxf(0.0f, u - 0.12f) * 4.8f)
+                           * (1.0f - smooth01((u - 0.80f) * 5.0f))) : 0.0f;
+    onset_air = (u < 0.7f) ? (smooth01(u * 38.0f) * exp2fx(-u * 18.0f) * (mode == 1 ? 0.24f : 0.75f)) : 0.0f;
+    jaw = (u < 1.3f) ? (smooth01(u * 6.5f) * (1.0f - 0.65f * smooth01((u - 0.28f) * 1.8f))) : 0.35f;
+    onset_g = (u < 0.6f) ? (1.0f - smooth01(u * 5.0f)) : 0.0f;
 
-    f1 = lerpf(lerpf(420.0f, 240.0f, sz), lerpf(900.0f, 510.0f, sz), jaw);
-    f2_big_mid = lerpf(lerpf(980.0f, 480.0f, sz), lerpf(1620.0f, 960.0f, sz), jaw);
-    f2_small = lerpf(1480.0f, 2000.0f, jaw) + onset_g * 820.0f;
-    f2 = lerpf(f2_big_mid, f2_small, small);
-    f3 = lerpf(lerpf(2700.0f, 1600.0f, sz), lerpf(3550.0f, 2200.0f, sz), jaw);
+    vt = clampf(exp2fx((pitch - 60.0f) * (1.0f / 42.0f)), 0.72f, 1.40f);
+    muf_sc = exp2fx(-maxf(0.0f, k_cozy - 0.15f) * 0.85f) * (mode == 2 ? 0.58f : 1.0f);
 
-    f1 = clampf(f1 * r_var * muf_sc, 140.0f, 2100.0f);
-    f2 = clampf(f2 * r_var * muf_sc, 320.0f, 4500.0f);
-    f3 = clampf(f3 * r_var * muf_sc, 900.0f, 6800.0f);
+    f1 = clampf(lerpf(lerpf(420.0f, 250.0f, sz), lerpf(860.0f, 510.0f, sz), jaw) * vt * muf_sc, 150.0f, 2000.0f);
+    f2 = clampf((lerpf(lerpf(980.0f, 500.0f, sz), lerpf(1620.0f, 960.0f, sz), jaw)
+                 + small * onset_g * 720.0f) * vt * muf_sc, 340.0f, 4200.0f);
+    f3 = clampf(lerpf(2550.0f, 1650.0f, sz) * vt * muf_sc, 900.0f, 6200.0f);
 
-    svf_set(&sf1, f1, lerpf(3.2f, 2.2f, sz) + 0.7f * jaw, isr);
-    svf_set(&sf2, f2, lerpf(3.9f, 2.6f, sz) + 0.85f * jaw, isr);
+    svf_set(&sf1, f1, 2.8f + 0.6f * jaw, isr);
+    svf_set(&sf2, f2, 3.4f + 0.8f * jaw, isr);
     svf_set(&sf3, f3, 2.5f, isr);
-    svf_set(&sbr, clampf(lerpf(2400.0f, 880.0f, sz) * muf_sc, 400.0f, 5200.0f), 1.0f, isr);
 
-    tilt_fc = clampf(lerpf(3800.0f, 1150.0f, sz) * (0.68f + 0.52f * jaw) * muf_sc, 360.0f, 6000.0f);
+    tilt_fc = clampf(lerpf(3600.0f, 1300.0f, sz) * (0.68f + 0.50f * jaw) * muf_sc, 380.0f, 6000.0f);
     tilt_k = onepole_k(1.0f / (H1_TAU * tilt_fc), b->sr);
 
-    /* 3. Strictly gated percussive envelopes (abrupt glottal arrest, ZERO drone!) */
-    v_att = smooth01((u - 0.014f) * 15.0f);
-    v_dec = exp2fx(-maxf(0.0f, u - 0.13f) * lerpf(5.4f, 3.9f, sz));
-    v_end = 1.0f - smooth01((u - 0.66f) * 5.0f);
-    v_env = v_att * v_dec * v_end;
+    rasp = clampf((mode == 1 ? 0.14f : (mode == 2 ? 0.34f : 0.28f)) + 0.52f * k_bite, 0.10f, 1.15f);
+    oq = clampf(lerpf(0.54f, 0.66f, sz) - 0.14f * jaw, 0.36f, 0.72f);
+    bite = clampf((0.85f + 0.45f * k_bite) * vsc, 0.25f, 1.35f);
 
-    onset_air = smooth01(u * 38.0f) * exp2fx(-u * 16.5f) * lerpf(0.24f, 1.0f, sz);
-    tail_air = smooth01((u - 0.46f) * 5.2f) * exp2fx(-maxf(0.0f, u - 0.54f) * 8.5f) * lerpf(0.16f, 0.75f, sz);
-
-    rasp = clampf(lerpf(0.16f, 0.76f, sz) + 0.58f * k_bite + rasp_add, 0.10f, 1.35f);
-    turb_lvl = (lerpf(0.15f, 0.65f, sz) + 0.40f * k_bite + rasp_add * 0.3f) * v_env;
-    oq = clampf(lerpf(0.52f, 0.66f, sz) - 0.16f * jaw, 0.34f, 0.72f);
-    bite = clampf((1.05f - sz * 0.65f + 0.38f * k_bite) * vsc, 0.25f, 1.35f);
-    master_end = 1.0f - smooth01((u - 0.88f) * 5.0f);
-
-    p0 = v->ph[0]; psub = v->ph[1]; pbi = v->ph[2];
+    p0 = v->ph[0]; p_body = v->ph[1]; p_sub = v->ph[2];
     cyc_p = v->s[8] > 0.5f ? v->s[8] : 1.0f;
     cyc_a = v->s[9] > 0.2f ? v->s[9] : 1.0f;
     tilt = v->s[10]; dc = v->s[11];
@@ -212,58 +174,64 @@ static NOINL void bark_core(Voice *v, const Blk *b, f32 *out, int n,
 
     for (i = 0; i < n; i++) {
         f32 nz = noise_s(&v->u[0]);
-        f32 d0 = clampf(f0 * cyc_p * (1.0f + 0.032f * rasp * tsin(pbi)) * isr, 0.0005f, 0.35f);
-        f32 open_g = 0.0f, glot, turb, growl, raw_src, tract_in;
-        f32 lo1, bp1, lo2, bp2, lo3, bp3, lob, bpb, f2_in, chest, vocal, air, x;
+        f32 d0 = clampf(f0 * cyc_p * isr, 0.0005f, 0.38f);
+        f32 dpure = clampf(f_pure * isr, 0.0005f, 0.42f);
+        f32 open_g = 0.0f, glot, b_src, tract_in, lo1, bp1, lo2, bp2, lo3, bp3, vocal, body, x;
 
         glot = dog_glottal(p0, oq, bite, &open_g) * cyc_a;
-        turb = nz * (0.20f + 0.85f * open_g) * turb_lvl;
-        growl = 1.0f + 0.40f * rasp * tsin(psub);
-        raw_src = (glot * v_env * growl * 1.35f) + turb + nz * onset_air * 0.52f;
+        b_src = glot * (b_env * 1.18f + tail_env * 0.46f)
+              + nz * (0.14f + 0.42f * rasp) * (0.25f + 0.75f * open_g) * b_env
+              + nz * onset_air * 0.48f;
 
-        tilt += (raw_src - tilt) * tilt_k;
-        tract_in = tilt * 0.86f + raw_src * 0.20f;
+        tilt += (b_src - tilt) * tilt_k;
+        tract_in = tilt * 0.86f + b_src * 0.20f;
 
         SVF_TICK(sf1, &v->s[0], tract_in, lo1, bp1);
-        f2_in = tract_in * 0.62f + (lo1 * 0.42f + bp1 * 0.58f) * 0.55f;
-        SVF_TICK(sf2, &v->s[2], f2_in, lo2, bp2);
+        SVF_TICK(sf2, &v->s[2], tract_in * 0.62f + bp1 * 0.50f, lo2, bp2);
         SVF_TICK(sf3, &v->s[4], tract_in, lo3, bp3);
-        SVF_TICK(sbr, &v->s[6], nz, lob, bpb);
 
-        chest = lo1 * (0.28f + 0.55f * sz + chest_add) + tsin(psub) * chest_add * 0.42f * v_env;
-        vocal = chest + bp1 * (1.08f + 0.30f * sz) + bp2 * (1.10f + 0.22f * small) * (1.0f - closed_muf * 0.45f)
-              + bp3 * (0.28f + 0.18f * small) * (1.0f - closed_muf * 0.65f);
-        air = (bpb * 0.68f + lob * 0.32f) * (onset_air * (0.45f + 0.35f * closed_muf) + tail_air * (0.28f + 0.20f * k_bite));
+        vocal = (lo1 * (0.30f + 0.45f * sz) + bp1 * 1.05f + bp2 * 1.02f + bp3 * 0.28f) * 0.50f;
 
-        x = (vocal * 0.54f + air * 0.40f) * master_end;
-        x = softclip((x + 0.08f * x * x) * (1.22f + 0.48f * k_bite));
-        dc += (x - dc) * 0.003f;
-        out[i] = (x - dc) * 0.94f * vsc;
+        if (mode == 0) {
+            /* WOOF: warm woody Rhodes/brass-like vocal resonance */
+            body = (tsin(p_body) * 0.64f + 0.24f * tsin(p_body * 2.0f) * tail_env
+                    + 0.10f * tsin(p_body * 3.0f) * b_env) * tail_env * 0.52f;
+        } else if (mode == 1) {
+            /* YIP: crisp sparkling puppy-marimba harmonic ring */
+            body = (tsin(p_body) * 0.58f + 0.32f * tsin(p_body * 2.0f) * tail_env
+                    + 0.16f * tsin(p_body * 4.0f) * b_env) * tail_env * 0.56f;
+        } else {
+            /* BOOF: fat 808 sub-dog bass fundamental + warm octave */
+            body = (tsin(p_sub) * 0.72f + 0.22f * tsin(p_body)) * tail_env * 0.72f;
+        }
+
+        x = vocal * 0.86f + body;
+        x = softclip((x + 0.06f * x * x) * (1.16f + 0.40f * k_bite));
+        dc += (x - dc) * 0.002f;
+        out[i] = (x - dc) * 0.88f * vsc;
 
         p0 += d0;
         if (p0 >= 1.0f) {
-            f32 alt, rj, rs;
+            f32 alt;
             p0 -= 1.0f;
             cyc++;
             alt = (cyc & 1u) ? 1.0f : -1.0f;
-            rj = rng_s(&v->u[0]);
-            rs = rng_s(&v->u[0]);
-            cyc_p = clampf(1.0f + rj * (0.035f + 0.085f * rasp) + alt * 0.038f * rasp, 0.76f, 1.28f);
-            cyc_a = clampf(1.0f + rs * (0.12f + 0.20f * rasp) + alt * (0.14f + 0.28f * rasp), 0.36f, 1.55f);
+            /* Tight pitch jitter (±2.5%) keeps melodies in tune; shimmer keeps canine throat rasp! */
+            cyc_p = clampf(1.0f + rng_s(&v->u[0]) * (0.014f + 0.028f * rasp * b_env), 0.94f, 1.06f);
+            cyc_a = clampf(1.0f + (rng_s(&v->u[0]) * 0.16f + alt * 0.24f * rasp) * b_env, 0.42f, 1.48f);
         }
-        psub += d0 * 0.5f;
-        if (psub >= 1.0f) psub -= 1.0f;
-        pbi += d0 * 0.317f;
-        if (pbi >= 1.0f) pbi -= 1.0f;
+        p_body += dpure; if (p_body >= 1.0f) p_body -= 1.0f;
+        p_sub += dpure * 0.5f; if (p_sub >= 1.0f) p_sub -= 1.0f;
     }
 
-    v->ph[0] = p0; v->ph[1] = psub; v->ph[2] = pbi;
+    v->ph[0] = p0; v->ph[1] = p_body; v->ph[2] = p_sub;
+    v->ph[4] = fractf(v->ph[4] + (5.2f + 2.5f * k_wag) * dt);
     v->s[8] = cyc_p; v->s[9] = cyc_a; v->s[10] = tilt; v->s[11] = dc;
     v->s[12] = b_age + dt;
     v->u[1] = cyc;
 }
 
-/* Algo 4 — HOWL: singing husky / timber wolf "AWOOOO!" (melodic sustained vocal-tract synth) */
+/* Algo 2 — HOWL: singing husky / timber wolf "AWOOOO!" (melodic sustained vocal-tract synth) */
 static NOINL void howl_render(Voice *v, const Blk *b, f32 *out, int n)
 {
     f32 isr = b->isr, dt = (f32)n * isr, vsc = VEL_FM(v);
@@ -319,7 +287,7 @@ static NOINL void howl_render(Voice *v, const Blk *b, f32 *out, int n)
     v->s[10] = tilt; v->s[11] = dc;
 }
 
-/* Algo 5 — GROWL: playful tug-of-war sustained vocal-fold rumble bass ("GRRRRRR...") */
+/* Algo 1 — GROWL: playful tug-of-war sustained vocal-fold rumble bass ("GRRRRRR...") */
 static NOINL void growl_render(Voice *v, const Blk *b, f32 *out, int n)
 {
     f32 isr = b->isr, dt = (f32)n * isr, vsc = VEL_FM(v);
@@ -368,14 +336,14 @@ static NOINL void growl_render(Voice *v, const Blk *b, f32 *out, int n)
     v->s[11] = dc;
 }
 
-/* Algo 6 — SQUEAK: rubber squeaky toy (squeeze chirp on press + optional re-inflate squeak on release!) */
+/* Algo 5 — SQUEAK: rubber squeaky toy (squeeze chirp on press + optional re-inflate squeak on release!) */
 static NOINL void squeak_render(Voice *v, const Blk *b, f32 *out, int n, f32 pitch_in, int allow_reinflate)
 {
     f32 isr = b->isr, dt = (f32)n * isr, vsc = VEL_FM(v);
     f32 k_bite = C.bite, k_zoom = C.zoom, k_cozy = C.cozy, k_wag = C.wag;
     f32 b_age = v->s[12];
     int reinflate = (int)v->ph[5];
-    f32 dur, u, env, dp, f0, res_fc, p0, p1, dc;
+    f32 dur, u, env, dp, f0, res_fc, p0, p1, dc, air;
     Svf sres;
     int i;
 
@@ -412,13 +380,14 @@ static NOINL void squeak_render(Voice *v, const Blk *b, f32 *out, int n, f32 pit
     svf_set(&sres, res_fc, 2.4f + 1.6f * k_bite, isr);
 
     p0 = v->ph[0]; p1 = v->ph[1]; dc = v->s[11];
+    air = (0.08f + 0.14f * k_bite) * smooth01(u * 20.0f);   /* (once a block: u does not move in the loop) */
     for (i = 0; i < n; i++) {
         f32 d0 = minf(f0 * isr, 0.42f);
         f32 nz = noise_s(&v->u[0]);
         /* Free-reed rubber buzz (narrow pulse + slight FM squawk + valve air) */
         f32 reed = pulse_bl(p0, d0, 0.24f + 0.10f * k_cozy) * 0.55f
                  + tsin(p0 + (0.28f + 0.55f * k_bite) * env * tsin(p1)) * 0.70f
-                 + nz * (0.08f + 0.14f * k_bite) * smooth01(u * 20.0f);
+                 + nz * air;
         f32 lo, bp, x;
         SVF_TICK(sres, &v->s[0], reed * env, lo, bp);
         x = (reed * env * 0.35f + bp * 0.72f + lo * 0.28f) * 0.72f;
@@ -436,12 +405,12 @@ static NOINL void squeak_render(Voice *v, const Blk *b, f32 *out, int n, f32 pit
     v->s[12] = b_age + dt;
 }
 
-/* Algo 6 — WAVE: 80s new wave techno synth drone layered with punchy synth-dog barks!
- * Hold keys for a lush detuned Juno/Prophet PWM synth bed pulsing in tempo while rhythmic
- * canine barks punch over the top.
- *   K1 BITE   resonant 80s analog filter sparkle & bark rasp
- *   K2 ZOOM   techno pulse depth & tempo-synced bark repeats while held
- *   K3 COZY   warm analog filter darkness
+/* Algo 6 — WAVE: 80s new wave techno synth drone layered with legit dog barks & canine overtones!
+ * Hold keys for a lush detuned Juno/Prophet PWM synth bed pulsing in tempo with subtle canine-formant
+ * overtones while unmistakable, punchy dog barks groove over the top.
+ *   K1 BITE   resonant 80s analog filter sparkle & fierce dog bark rasp
+ *   K2 ZOOM   techno pulse depth & syncopated tempo-synced dog barks while held
+ *   K3 COZY   warm analog filter & closed-muzzle darkness
  *   K4 WAG    80s chorus detune & stereo shimmer
  */
 static NOINL void wave_render(Voice *v, const Blk *b, f32 *out, int n)
@@ -460,16 +429,20 @@ static NOINL void wave_render(Voice *v, const Blk *b, f32 *out, int n)
     f32 p_clk = v->ph[4];
     f32 clk_next = p_clk + bps * 2.0f * dt;
     f32 pulse_wave = 0.5f + 0.5f * tsin(p_clk - 0.25f);
-    f32 pulse_env = 1.0f - (0.12f + 0.58f * k_zoom) * (1.0f - pulse_wave * pulse_wave);
+    f32 pulse_env = 1.0f - (0.14f + 0.56f * k_zoom) * (1.0f - pulse_wave * pulse_wave);
 
-    /* Re-trigger a bark accent over the 80s drone while held (every 2 beats or every beat at high ZOOM) */
+    /* Re-trigger rhythmic dog barks over the 80s drone while held!
+     * Low-mid ZOOM: bark every 2 beats; high ZOOM: funky syncopated "WOOF ... ARF-ARF!" */
     f32 b_age = v->s[12];
     if (clk_next >= 1.0f) {
         clk_next -= (f32)(int)clk_next;
         v->s[13] += 1.0f;
-        if (v->gate && k_zoom > 0.25f) {
-            int every = k_zoom > 0.72f ? 2 : 4;  /* every beat or every 2 beats */
-            if (((int)v->s[13] % every) == 0) {
+        if (v->gate && k_zoom > 0.15f) {
+            int step = (int)v->s[13] & 7;
+            int fire = (step == 0 || step == 4);
+            if (k_zoom > 0.58f && step == 3) fire = 1;  /* syncopated double-bark! */
+            if (k_zoom > 0.82f && step == 7) fire = 1;
+            if (fire) {
                 b_age = 0.0f;
                 v->r1 = rng_f(&v->u[0]);
                 v->r2 = rng_f(&v->u[0]);
@@ -480,51 +453,63 @@ static NOINL void wave_render(Voice *v, const Blk *b, f32 *out, int n)
 
     /* 80s Juno PWM & resonant lowpass filter */
     f32 pw = 0.50f + (0.14f + 0.28f * k_wag) * tsin(v->ph[3]);
-    f32 muf_sc = exp2fx(-k_cozy * 2.2f);
-    f32 syn_fc = clampf((380.0f + 2200.0f * k_bite + 1800.0f * pulse_wave * k_zoom
-                         + 2400.0f * exp2fx(-v->age * 5.0f)) * muf_sc * (0.65f + 0.45f * vsc),
+    f32 muf_sc = exp2fx(-k_cozy * 2.1f);
+    f32 syn_fc = clampf((380.0f + 2200.0f * k_bite + 1850.0f * pulse_wave * k_zoom
+                         + 2200.0f * exp2fx(-v->age * 5.0f)) * muf_sc * (0.65f + 0.45f * vsc),
                         160.0f, 9500.0f);
-    Svf sf_syn, sf1, sf2;
-    svf_set(&sf_syn, syn_fc, 1.4f + 2.6f * k_bite, isr);
+    Svf sf_syn, sf1, sf2, sf3;
+    svf_set(&sf_syn, syn_fc, 1.4f + 2.5f * k_bite, isr);
 
-    /* Bark accent layer over the 80s synth bed */
+    /* Full 3-formant canine bark + subtle canine-formant overtone resonator on the 80s bed */
     f32 sz = clampf((74.0f - pitch) * (1.0f / 32.0f), 0.0f, 1.0f);
     f32 small = sat((0.45f - sz) * (1.0f / 0.45f));
-    f32 b_dur = lerpf(0.088f, 0.165f, sz) * (0.92f + 0.16f * v->r1);
+    f32 b_dur = lerpf(0.095f, 0.185f, sz) * (0.92f + 0.16f * v->r1);
     f32 u = b_age / b_dur;
     int do_bark = u <= 1.25f;
     f32 b_env = 0.0f, b_f0 = f_syn, b_rasp = 0.0f, b_end = 0.0f;
+    f32 onset_air = 0.0f, tail_air = 0.0f, jaw = 0.25f + 0.35f * pulse_wave;
+    f32 fm_sc = exp2fx(-maxf(0.0f, k_cozy - 0.15f) * 0.85f);
+    f32 tilt_k;
 
     if (do_bark) {
-        f32 rise = smooth01(u * 5.5f);
-        f32 fall = smooth01((u - 0.18f) * 1.6f);
-        f32 dp = -1.2f + 3.4f * rise - 4.8f * fall;
+        f32 rise = smooth01(u * 5.4f);
+        f32 fall = smooth01((u - 0.18f) * 1.55f);
+        f32 dp = -1.4f + lerpf(3.4f, 4.0f, sz) * rise - lerpf(3.8f, 5.6f, sz) * fall;
         f32 p_eff = pitch;
-        f32 jaw = smooth01(u * 6.0f) * (1.0f - 0.80f * smooth01((u - 0.25f) * 1.6f));
-        f32 f1, f2, fm_sc = exp2fx(-maxf(0.0f, k_cozy - 0.15f) * 0.85f);
         if (p_eff < 44.0f) p_eff = 44.0f + (p_eff - 44.0f) * 0.45f;
         if (p_eff > 74.0f) p_eff = 74.0f + (p_eff - 74.0f) * 0.48f;
         b_f0 = mtof(p_eff + dp);
-        f1 = clampf(lerpf(lerpf(420.0f, 260.0f, sz), lerpf(880.0f, 520.0f, sz), jaw) * fm_sc, 160.0f, 2000.0f);
-        f2 = clampf((lerpf(lerpf(980.0f, 520.0f, sz), lerpf(1650.0f, 1000.0f, sz), jaw)
-                     + small * (1.0f - smooth01(u * 4.5f)) * 700.0f) * fm_sc, 360.0f, 4200.0f);
-        svf_set(&sf1, f1, 2.8f + 0.8f * jaw, isr);
-        svf_set(&sf2, f2, 3.4f + 0.9f * jaw, isr);
-        b_env = smooth01((u - 0.01f) * 16.0f) * exp2fx(-maxf(0.0f, u - 0.12f) * 4.6f) * (1.0f - smooth01((u - 0.68f) * 5.0f));
+        jaw = smooth01(u * 6.0f) * (1.0f - 0.80f * smooth01((u - 0.26f) * 1.60f));
+        b_env = smooth01((u - 0.012f) * 15.0f) * exp2fx(-maxf(0.0f, u - 0.13f) * lerpf(4.8f, 3.6f, sz))
+              * (1.0f - smooth01((u - 0.70f) * 4.8f));
         b_end = 1.0f - smooth01((u - 0.90f) * 5.0f);
-        b_rasp = clampf(lerpf(0.20f, 0.72f, sz) + 0.50f * k_bite, 0.12f, 1.20f);
-    } else {
-        svf_set(&sf1, 600.0f, 2.5f, isr);
-        svf_set(&sf2, 1300.0f, 3.0f, isr);
+        onset_air = smooth01(u * 38.0f) * exp2fx(-u * 16.0f) * lerpf(0.28f, 0.95f, sz);
+        tail_air = smooth01((u - 0.46f) * 5.0f) * exp2fx(-maxf(0.0f, u - 0.54f) * 8.5f) * lerpf(0.18f, 0.65f, sz);
+        b_rasp = clampf(lerpf(0.22f, 0.78f, sz) + 0.55f * k_bite, 0.14f, 1.30f);
+    }
+
+    {
+        f32 onset_g = do_bark ? (1.0f - smooth01(u * 4.8f)) : 0.0f;
+        f32 f1 = clampf(lerpf(lerpf(420.0f, 245.0f, sz), lerpf(890.0f, 515.0f, sz), jaw) * fm_sc, 150.0f, 2000.0f);
+        f32 f2 = clampf((lerpf(lerpf(980.0f, 490.0f, sz), lerpf(1640.0f, 980.0f, sz), jaw)
+                         + small * onset_g * 780.0f) * fm_sc, 340.0f, 4300.0f);
+        f32 f3 = clampf(lerpf(lerpf(2650.0f, 1620.0f, sz), lerpf(3500.0f, 2220.0f, sz), jaw) * fm_sc, 950.0f, 6600.0f);
+        f32 tilt_fc = clampf(lerpf(3600.0f, 1200.0f, sz) * (0.68f + 0.52f * jaw) * fm_sc, 400.0f, 5800.0f);
+        svf_set(&sf1, f1, lerpf(3.2f, 2.3f, sz) + 0.7f * jaw, isr);
+        svf_set(&sf2, f2, lerpf(3.8f, 2.7f, sz) + 0.9f * jaw, isr);
+        svf_set(&sf3, f3, 2.5f, isr);
+        tilt_k = onepole_k(1.0f / (H1_TAU * tilt_fc), b->sr);
     }
 
     {
         f32 p0 = v->ph[0], p1 = v->ph[1], psub = v->ph[2], pb = v->ph[5];
         f32 cyc_p = v->s[8] > 0.5f ? v->s[8] : 1.0f;
         f32 cyc_a = v->s[9] > 0.2f ? v->s[9] : 1.0f;
-        f32 dc = v->s[11];
+        f32 tilt = v->s[10], dc = v->s[11];
         uint32_t cyc = v->u[1];
         f32 syn_att = smooth01(v->age * 16.0f);
+        f32 oq = clampf(lerpf(0.52f, 0.66f, sz) - 0.15f * jaw, 0.35f, 0.72f);
+        f32 bite_g = clampf((1.05f - sz * 0.62f + 0.38f * k_bite) * vsc, 0.25f, 1.35f);
         int i;
 
         for (i = 0; i < n; i++) {
@@ -532,21 +517,18 @@ static NOINL void wave_render(Voice *v, const Blk *b, f32 *out, int n)
             /* 1. Lush 80s new wave detuned saw + PWM pulse + analog sub drone */
             f32 s_raw = saw_bl(p0, d0) * 0.52f + pulse_bl(p1, d1, pw) * 0.45f
                       + (tsin(psub) * 0.45f + pulse_bl(psub, dsub, 0.5f) * 0.18f);
-            f32 slo, sbp, syn_x, bark_x = 0.0f, x;
+            f32 slo, sbp, syn_x, bsrc = 0.0f, tract_in, lo1, bp1, lo2, bp2, lo3, bp3, dog_x, x;
             SVF_TICK(sf_syn, &v->s[0], s_raw, slo, sbp);
             syn_x = (slo * 0.85f + sbp * (0.20f + 0.35f * k_bite)) * pulse_env * syn_att;
 
-            /* 2. Crisp synth-dog bark punching over the 80s drone */
+            /* 2. Legitimate canine vocal-tract bark + subtle vocoded dog-formant synth overtones */
             if (do_bark) {
                 f32 db = clampf(b_f0 * cyc_p * isr, 0.0005f, 0.35f);
-                f32 open_g = 0.0f, glot, bsrc, lo1, bp1, lo2, bp2;
-                glot = dog_glottal(pb, 0.58f, 0.85f + 0.4f * k_bite, &open_g) * cyc_a;
-                /* Blend a little 80s sawtooth sheen into the vocal source for retro vocoder cohesion */
-                bsrc = (glot * 1.15f + saw_bl(pb, db) * 0.22f) * b_env
-                     + nz * (0.22f + 0.55f * b_rasp) * (0.25f + 0.75f * open_g) * b_env;
-                SVF_TICK(sf1, &v->s[2], bsrc, lo1, bp1);
-                SVF_TICK(sf2, &v->s[4], bsrc * 0.65f + bp1 * 0.45f, lo2, bp2);
-                bark_x = (lo1 * (0.30f + 0.40f * sz) + bp1 * 1.05f + bp2 * 1.00f) * 0.58f * b_end;
+                f32 open_g = 0.0f, glot, turb, growl;
+                glot = dog_glottal(pb, oq, bite_g, &open_g) * cyc_a;
+                turb = nz * (0.22f + 0.85f * open_g) * (lerpf(0.18f, 0.65f, sz) + 0.40f * k_bite) * b_env;
+                growl = 1.0f + 0.40f * b_rasp * tsin(pb * 0.5f);
+                bsrc = (glot * b_env * growl * 1.40f) + turb + nz * (onset_air * 0.55f + tail_air * 0.30f);
 
                 pb += db;
                 if (pb >= 1.0f) {
@@ -554,14 +536,28 @@ static NOINL void wave_render(Voice *v, const Blk *b, f32 *out, int n)
                     pb -= 1.0f;
                     cyc++;
                     alt = (cyc & 1u) ? 1.0f : -1.0f;
-                    cyc_p = clampf(1.0f + rng_s(&v->u[0]) * (0.04f + 0.07f * b_rasp) + alt * 0.03f * b_rasp, 0.78f, 1.25f);
-                    cyc_a = clampf(1.0f + rng_s(&v->u[0]) * 0.16f + alt * (0.14f + 0.22f * b_rasp), 0.40f, 1.50f);
+                    cyc_p = clampf(1.0f + rng_s(&v->u[0]) * (0.035f + 0.085f * b_rasp) + alt * 0.038f * b_rasp, 0.76f, 1.28f);
+                    cyc_a = clampf(1.0f + rng_s(&v->u[0]) * (0.12f + 0.20f * b_rasp) + alt * (0.14f + 0.26f * b_rasp), 0.36f, 1.55f);
                 }
             }
+            /* Feed a subtle slice of the 80s synth into the canine formants so the drone carries
+             * living dog-bark vowel overtones even between bark hits! */
+            bsrc += s_raw * (0.16f + 0.20f * pulse_wave * k_bite) * syn_att;
+            tilt += (bsrc - tilt) * tilt_k;
+            tract_in = tilt * 0.86f + bsrc * 0.20f;
 
-            /* Slight ducking of the drone during a bark punch so the dog always cuts through cleanly */
-            x = syn_x * (0.58f - 0.22f * b_env) + bark_x * 1.15f;
-            x = softclip(x * (1.18f + 0.35f * k_bite));
+            SVF_TICK(sf1, &v->s[2], tract_in, lo1, bp1);
+            SVF_TICK(sf2, &v->s[4], tract_in * 0.62f + (lo1 * 0.42f + bp1 * 0.58f) * 0.55f, lo2, bp2);
+            SVF_TICK(sf3, &v->s[6], tract_in, lo3, bp3);
+
+            dog_x = (lo1 * (0.28f + 0.50f * sz) + bp1 * (1.10f + 0.30f * sz)
+                   + bp2 * (1.12f + 0.22f * small) + bp3 * (0.34f + 0.22f * small)) * 0.52f;
+            /* Gate cleanly to bark envelope + subtle synth-overtone bed */
+            dog_x *= (do_bark ? (0.24f + 0.88f * b_end) : 0.24f);
+
+            /* Duck the drone slightly during each bark so the dog punches right out front */
+            x = syn_x * (0.56f - 0.26f * b_env) + dog_x * 1.28f;
+            x = softclip((x + 0.06f * x * x) * (1.18f + 0.38f * k_bite));
             dc += (x - dc) * 0.002f;
             out[i] = (x - dc) * 0.88f * vsc;
 
@@ -573,7 +569,7 @@ static NOINL void wave_render(Voice *v, const Blk *b, f32 *out, int n)
         v->ph[0] = p0; v->ph[1] = p1; v->ph[2] = psub; v->ph[5] = pb;
         v->ph[3] = fractf(v->ph[3] + (0.55f + 1.35f * k_wag) * dt);
         v->ph[4] = clk_next;
-        v->s[8] = cyc_p; v->s[9] = cyc_a; v->s[11] = dc;
+        v->s[8] = cyc_p; v->s[9] = cyc_a; v->s[10] = tilt; v->s[11] = dc;
         v->s[12] = b_age + dt;
         v->u[1] = cyc;
     }
@@ -690,8 +686,8 @@ static void cozy_render(Voice *v, const Blk *b, f32 *out, int n)
     f32 pitch = v->pitch + b->bend;
     switch (C.algo) {
     default:
-    case HA_WOOF:                                /* WOOF: classic pitched dog bark */
-        bark_core(v, b, out, n, pitch, 0.0f, 1.00f, 0.0f, 0.0f, 1.00f, 0.05f, 1);
+    case HA_WOOF:                                /* WOOF: melodic canine Rhodes / bark-keys */
+        bark_core(v, b, out, n, 0);
         break;
     case HA_GROWL:                               /* GROWL: playful tug-of-war sustained rumble bass */
         growl_render(v, b, out, n);
@@ -699,11 +695,11 @@ static void cozy_render(Voice *v, const Blk *b, f32 *out, int n)
     case HA_HOWL:                                /* HOWL: singing husky / wolf melodic howl */
         howl_render(v, b, out, n);
         break;
-    case HA_YIP:                                 /* YIP: snappy small-dog / puppy yaps */
-        bark_core(v, b, out, n, pitch + 7.0f, -0.50f, 0.72f, 0.0f, -0.08f, 1.32f, 0.0f, 1);
+    case HA_YIP:                                 /* YIP: melodic puppy-marimba bark pluck */
+        bark_core(v, b, out, n, 1);
         break;
-    case HA_BOOF:                                /* BOOF: deep indoor closed-muzzle window boof */
-        bark_core(v, b, out, n, pitch - 7.0f, 0.55f, 1.10f, 0.62f, 0.15f, 0.80f, 0.55f, 1);
+    case HA_BOOF:                                /* BOOF: melodic 808 sub-dog bass */
+        bark_core(v, b, out, n, 2);
         break;
     case HA_SQUEAK:                              /* SQUEAK: rubber squeaky toy synth */
         squeak_render(v, b, out, n, pitch, 1);
@@ -1937,7 +1933,7 @@ static SMALL void cozy_draw(const Vis *vis)
     f32 dt = vis->dt, t = vis->t;
     f32 wow = vis->k[1], muffle = vis->k[2], sway = vis->k[3];
     f32 lev = sat(vis->level * 3.0f);
-    int i, k, held = 0, algo = vis->algo;
+    int i, k, held = 0, hand_held = 0, algo = vis->algo;
     int xmas_ok = (algo == 0 || algo == 4);      /* Christmas Easter egg: WOOF and BOOF only! */
     int cat_mode = (algo == 7);                  /* MEOW: cats outside the windows, dogs freaking out! */
 
@@ -1953,14 +1949,17 @@ static SMALL void cozy_draw(const Vis *vis)
     bowl_splash = maxf(0.0f, bowl_splash - dt);
 
     for (i = 0; i < NVOICE; i++)
-        if (vis->v[i].on && vis->v[i].gate)
+        if (vis->v[i].on && vis->v[i].gate) {
             held++;
+            if (!vis->v[i].seq)                  /* (the hidden things count a hand's keys: a loop playing back sets nothing off) */
+                hand_held++;
+        }
 
     if (held > 0 || lev > 0.04f || cat_mode) quiet_t = 0.0f;
     else quiet_t += dt;
 
     /* Merry Christmas Mode on 5+ keys held at once (WOOF & BOOF only!) */
-    if (xmas_ok && held >= 5 && bday_t <= 0.0f && EGGS_ON) {
+    if (xmas_ok && hand_held >= 5 && bday_t <= 0.0f && EGGS_ON) {
         bday_t = 8.5f;
         spawn_burst(P_CONFETTI, 120.0f, 52.0f, 10, 75.0f, 2.2f, 3.5f, vis->rng);
         for (i = 0; i < 2; i++) {
@@ -1971,7 +1970,7 @@ static SMALL void cozy_draw(const Vis *vis)
     }
 
     /* Duet Howl on holding 1 single note */
-    if (held == 1 && !cat_mode && bday_t <= 0.0f && tumble_t <= 0.0f && sq_t <= 0.0f && EGGS_ON) {
+    if (hand_held == 1 && !cat_mode && bday_t <= 0.0f && tumble_t <= 0.0f && sq_t <= 0.0f && EGGS_ON) {
         hold1_t += dt;
         if (hold1_t > 2.6f) {
             for (i = 0; i < 2; i++) {

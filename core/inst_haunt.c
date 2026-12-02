@@ -173,7 +173,7 @@ static f32 key_x(f32 pitch) { return 22.0f + clampf((pitch - 41.0f) / 50.0f, 0.0
  * that eight apparitions cost the frame about what three do. lines is how much of the folds and
  * the hood's rim is drawn over the cloth (0: cloth alone, for what stands behind). cloth 0: no
  * cloth, only its outline. */
-static void shroud(f32 x, f32 top, f32 len, f32 hw, f32 a, f32 t, f32 sway, f32 shiver, uint32_t id, int dir, int style, f32 bend, f32 bx, f32 by, f32 fine, f32 lines, int cloth)
+static APART void shroud(f32 x, f32 top, f32 len, f32 hw, f32 a, f32 t, f32 sway, f32 shiver, uint32_t id, int dir, int style, f32 bend, f32 bx, f32 by, f32 fine, f32 lines, int cloth)
 {
     int k, j, step;
     uint32_t js = jitter_seed + id * 7919u;

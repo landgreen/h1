@@ -158,7 +158,7 @@ static void ell_arc(f32 cx, f32 cy, f32 rx, f32 ry, f32 t0, f32 t1, f32 w, f32 a
     g_poly(xy, n, 0, w, a);
 }
 
-static void sky(int algo, f32 a, const Vis *vis, f32 mx, f32 my, f32 H)
+static APART void sky(int algo, f32 a, const Vis *vis, f32 mx, f32 my, f32 H)
 {
     f32 glow = vis->k[0], halo = vis->k[1], t = vis->t, r = 29.0f + 4.0f * lev;
     int i, j;

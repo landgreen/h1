@@ -9,16 +9,17 @@
 #define NSTEP 64                 /* the step sequencer's pattern, at most */
 #define NSNOTE 8                 /* notes a step holds, at most */
 #define NINST 16
-#define NALGO 9                  /* algorithms stored in H1State and packed into PART (eight each, LAVA nine) */
-#define NALGO_MAX 10             /* maximum algorithms an instrument may expose (PIPPA: 10 musical keys) */
+#define NALGO 9                  /* algorithms an instrument may have: eight each, LAVA a ninth (HOOVER), PIPPA a ninth (MARIMBA) */
 #define NLAYER 16                /* recorded layers, each with its own settings */
 #define NLEV 2048                /* the loop's events, a note-on and a note-off a note, across every layer */
 #define CTRL 32                  /* frames per control block: envelopes, LFO, coefficients */
 #define KS_LEN 1024              /* a string's delay line: down to 43 Hz at 44.1 kHz */
 #define SCOPE_N 512
 
-/* big zeroed buffers: the device puts them in its .pool RAM (fm1-base PLAT_POOL) */
-#ifdef H1_DEVICE
+/* big zeroed buffers: the device puts them in its .pool RAM (fm1-base PLAT_POOL). The host simulator
+ * build (./build.sh --host) also sets H1_DEVICE; on macOS its Mach-O objects reject an ELF section name,
+ * and the host has no pool to put them in anyway. */
+#if defined(H1_DEVICE) && !defined(__APPLE__)
 #define H1_POOL __attribute__((section(".pool")))
 #else
 #define H1_POOL
@@ -159,9 +160,8 @@ typedef struct H1State {
     Layer layer[NLAYER];
 } H1State;
 
-/* the four home knobs of an instrument's algorithm, and of the algorithm it is on.
- * PIPPA's algorithms are musical keys that all share the same clean piano sound and knobs. */
-#define KNOBS(inst, algo) (st.knob[inst][insts[inst] == &inst_pip ? 0u : ((uint32_t)(algo) < NALGO ? (uint32_t)(algo) : 0u)])
+/* the four home knobs of an instrument's algorithm, and of the algorithm it is on */
+#define KNOBS(inst, algo) (st.knob[inst][(uint32_t)(algo) < NALGO ? (uint32_t)(algo) : 0u])
 #define KNOBS_NOW(inst) KNOBS(inst, st.ip[inst].algo)
 void knobs_default(int inst, int algo);          /* h1.c: one algorithm's knobs as new; algo < 0: all of the instrument's */
 
@@ -183,9 +183,14 @@ extern H1State st;
 #ifdef __clang__
 #define SMALL __attribute__((minsize))           /* a picture's own code built small: its time goes in the primitives */
 #define APART __attribute__((minsize, noinline)) /* and kept out of a caller that is built for speed */
+/* A sound built small, where the app slot has no room for it built for speed (HERMOSA's and PIPPA's
+ * algorithms). Its sample loop still makes no calls: what it uses there is H1_HOT (mathx.h, dsp.h), always
+ * inlined. Use it only for a render whose loop calls nothing but those. */
+#define SNUG __attribute__((minsize, noinline))
 #else
 #define SMALL
 #define APART
+#define SNUG
 #endif
 
 /* ---- what an instrument's DSP gets every control block -------------------------------- */
@@ -234,7 +239,7 @@ typedef struct InstDef {
     const char *name;
     uint8_t ink[3];
     const char *knob[4];
-    const char *algo[NALGO_MAX];
+    const char *algo[NALGO];
     InstParams def;
     f32 gain;
     void (*block)(const Blk *b);
@@ -247,10 +252,8 @@ typedef struct InstDef {
 extern const InstDef inst_pip, inst_bonk, inst_urchin, inst_twang, inst_lava, inst_knot, inst_ink, inst_tide, inst_haunt,
                      inst_bard, inst_turbo, inst_orbit, inst_cozy, inst_koi, inst_tilt, inst_plunk;
 extern const InstDef *const insts[NINST];
-/* how many algorithms an instrument has: eight, nine for LAVA, ten keys for PIPPA */
-#define NALGOS(i) (insts[i]->algo[NALGO_MAX - 1] ? NALGO_MAX : (insts[i]->algo[NALGO - 1] ? NALGO : NALGO - 1))
-/* key LED bitmask for PIPPA's selected musical key (base = MIDI note of key 0) */
-uint32_t pip_key_leds(int base);
+/* how many algorithms an instrument has: eight, or nine where it names a ninth */
+#define NALGOS(i) (insts[i]->algo[NALGO - 1] ? NALGO : NALGO - 1)
 /* a part that names an instrument and one of the algorithms it has */
 static inline int part_ok(uint32_t p) { return PART_SOME(p) && PART_ALGO(p) < NALGOS(PART_INST(p)); }
 
@@ -330,7 +333,7 @@ int seq_accent(int tick_in_bar);                 /* 2 the bar's first beat, 1 an
  * Only what is played counts (the keys, MIDI in, the arpeggiator): a loop or a pattern going round sets
  * nothing off. And each goes off once, and is ready again when the playing has stopped for a moment or
  * the keys are let go, so the arpeggiator does not set it off every time round either. */
-enum { CUE_TILT, CUE_PIP, CUE_TURBO, CUE_ORBIT, CUE_COZY, CUE_KOI, CUE_HAUNT, NCUE };
+enum { CUE_TILT, CUE_TURBO, CUE_ORBIT, CUE_COZY, CUE_KOI, CUE_HAUNT, NCUE };
 #define eng_cue(i) eng_post(EV_CUE, (i))
 uint32_t eng_cues(void);                         /* cues started so far (tests/eggs.c) */
 

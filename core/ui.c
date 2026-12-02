@@ -851,7 +851,7 @@ static APART void holds(void)
     if ((btn_held & (1u << H1_BTN_SAVE)) && !btn_fired[H1_BTN_SAVE] && now - btn_ms[H1_BTN_SAVE] > HOLD_RESET_ALGO) {
         int i;
         btn_fired[H1_BTN_SAVE] = 1;
-        knobs_default(st.inst, insts[st.inst] == &inst_pip ? 0 : st.ip[st.inst].algo);
+        knobs_default(st.inst, st.ip[st.inst].algo);
         for (i = 0; i < 4; i++)
             knob_touch[i] = 0.0f;                /* (the strip shows where they went) */
         toast(insts[st.inst]->algo[st.ip[st.inst].algo], 0, 0, " RESET", -1);
@@ -1203,10 +1203,8 @@ static SMALL void draw_toast(void)
     int i, n = NALGOS(st.inst);
     if (a <= 0.01f || !toast_s[0])
         return;
-    if (n > 9)
-        sp = 10.0f;
     w = g_text_w(toast_s, 15.0f);
-    if (toast_pips >= 0) {
+    if (toast_pips >= 0) {                       /* (wide enough for the pips under a short name) */
         f32 pw = (f32)(n - 1) * sp + 12.0f;
         if (pw > w)
             w = pw;
@@ -1686,8 +1684,6 @@ SMALL uint32_t h1_key_leds(void)
         return layview_leds();
     if ((page == PG_SEQ || seq.write || opt[OPT_LEDS] == 1) && eng_seq_leds(&m, page == PG_SEQ, fractf(tsec * 2.2f) < 0.6f))
         return m;
-    if (insts[st.inst] == &inst_pip)             /* PIPPA: illuminate the keys belonging to the selected musical key */
-        return pip_key_leds(53 + 12 * st.octave + opt[OPT_TRANS] - TRANS_MID) ^ eng_sounding_lo();
     if (opt[OPT_LEDS] == 2) {                    /* LEDS SCALE (0.4.0): the keys in the scale lit, a played one dark */
         int k, n;
         for (m = 0, k = 0; k < H1_NKEYS; k++) {

@@ -24,7 +24,7 @@ wait 200
 # a screen reader hears where it is, then each change
 listen
 wait 100
-said HOME. DUST. WOW. MUFFLE. SWAY
+said HOME. BITE. ZOOM. COZY. WAG
 turn PRESET 1
 wait 200
 said ORBIT. NEBULA
@@ -112,7 +112,7 @@ reboot
 wait 600
 where
 wait 100
-said h1. COZY. TINE
+said h1. HERMOSA. WOOF
 reboot
 wait 600
 where

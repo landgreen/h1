@@ -6,6 +6,7 @@ usb_product = "h1 FM-1"
 # the core is the DSP and the drawing: separate units at -O2
 o2 = ["../core/*.c"]
 o2_cflags = ["-DH1_DEVICE=1"]
+unity_opt = "z"               # the platform (fm1-base) at -Oz: room in the app slot for HERMOSA and PIPPA; core/ stays -O2
 words = "words.tsv"
 # one SRAM budget for RAM code, .data/.bss and the pool (base/device/app_packed.ld): h1's pool is big (the
 # framebuffer and its copy, the echo, the reverb, the string lines) and its .data/.bss small
@@ -56,4 +57,4 @@ description = "Sixteen instruments, each a full-screen animated picture you play
 tags = ["synth", "sequencer", "experimental"]
 install = "https://github.com/jakehandy/h1#install"
 site = "https://jakehandy.com/h1"
-screenshot = "docs/img/cozy.png"
+screenshot = "docs/img/hermosa.png"

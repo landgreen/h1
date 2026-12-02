@@ -26,7 +26,7 @@ static const f32 algo_gain[NINST][NALGO] = {           /* (0: an algorithm the i
     /* KOI    */ {1.000f, 1.000f, 1.189f, 1.189f, 1.122f, 1.000f, 0.750f, 1.259f, 0.000f},
     /* HAUNT  */ {0.794f, 0.841f, 0.750f, 1.679f, 0.668f, 1.413f, 1.000f, 1.000f, 0.000f},
     /* TIDE   */ {1.000f, 1.000f, 1.334f, 1.259f, 0.891f, 1.334f, 1.259f, 0.841f, 0.000f},
-    /* PIP    */ {1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f},
+    /* PIPPA  */ {1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f},
     /* BONK   */ {0.794f, 1.000f, 1.000f, 1.000f, 0.668f, 0.794f, 0.708f, 1.000f, 0.000f},
     /* URCHIN */ {1.000f, 1.122f, 0.891f, 1.122f, 1.413f, 1.189f, 1.189f, 1.000f, 0.000f},
     /* TWANG  */ {1.000f, 1.189f, 0.841f, 0.750f, 1.000f, 1.000f, 1.000f, 1.000f, 0.000f},
@@ -157,11 +157,7 @@ int scale_snap(int note)
 
 /* ---- voices --------------------------------------------------------------------------- */
 static int layers(void) { return st.seq[6] == 1; }
-static uint8_t live_part(void)
-{
-    int a = insts[cur_i] == &inst_pip ? 0 : (st.ip[cur_i].algo < NALGOS(cur_i) ? st.ip[cur_i].algo : 0);
-    return PART(cur_i, a);
-}
+static uint8_t live_part(void) { return PART(cur_i, st.ip[cur_i].algo < NALGOS(cur_i) ? st.ip[cur_i].algo : 0); }
 static const Blk *part_set(int part);
 
 /* Velocity: louder, and brighter. The gain is a curve with about 20 dB between the softest note and the
@@ -727,8 +723,6 @@ enum { CW_SIN, CW_SQR, CW_SAW, CW_NOISE, CW_CHOP = 4, CW_VIB = 8, CW_END = 255 }
 /* wave, from note, to note, hundredths of a second, level: from << 4 | to */
 static const uint8_t CUES[] = {
     CW_SAW | CW_CHOP, 38, 38, 75, 0xEE, CW_SAW, 38, 33, 12, 0xE0, CW_END,                        /* TILT: the buzzer */
-    CW_SQR, 72, 72, 6, 0x99, CW_SQR, 76, 76, 6, 0x99, CW_SQR, 79, 79, 6, 0x99,                   /* PIP: one up */
-    CW_SQR, 84, 84, 6, 0x99, CW_SQR, 88, 88, 32, 0x90, CW_END,
     CW_SQR, 69, 76, 28, 0x66, CW_SQR, 76, 69, 28, 0x66, CW_SQR, 69, 76, 28, 0x66,                /* TURBO: the siren */
     CW_SQR, 76, 69, 28, 0x66, CW_SQR, 69, 76, 28, 0x64, CW_SQR, 76, 69, 44, 0x40, CW_END,
     CW_SIN | CW_VIB, 86, 74, 60, 0x4B, CW_SIN | CW_VIB, 74, 93, 130, 0xB0, CW_END,               /* ORBIT: the answer */
@@ -1733,7 +1727,7 @@ static const Blk *part_set(int part)
     r->b.algo = PART_ALGO(part);
     /* the part's own four knobs: the eased ones on the algorithm the instrument is on, and as they
      * stand on any other */
-    if (PART_ALGO(part) == (insts[i] == &inst_pip ? 0 : (st.ip[i].algo < NALGOS(i) ? st.ip[i].algo : 0)))
+    if (PART_ALGO(part) == (st.ip[i].algo < NALGOS(i) ? st.ip[i].algo : 0))
         for (k = 0; k < 4; k++)
             r->b.k[k] = r->knob_s[k];
     else

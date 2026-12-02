@@ -24,13 +24,12 @@
  * with are in range, and a frame sent the way the device sends it (in pieces, while the next one is
  * drawn) leaves the panel showing exactly that frame. */
 #include <pthread.h>
-#include <semaphore.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "../core/h1.h"
 
-/* how many algorithms an instrument has (eight, LAVA nine): the names it gives */
+/* how many algorithms an instrument has (eight, LAVA and PIPPA nine): the names it gives */
 static int nalgos(int inst) { int a = 0; while (a < 16 && *h1_algo_name(inst, a)) a++; return a; }
 
 static uint32_t rng_s = 1;
@@ -241,17 +240,31 @@ static void poke(int with_sound)
     }
 }
 
+/* a counting semaphore of a mutex and a condition: macOS has no unnamed POSIX semaphores (sem_init fails
+ * there and sem_wait returns at once, so the thread ran a job that was never handed to it) */
+typedef struct { pthread_mutex_t m; pthread_cond_t c; unsigned n; } Sem;
+static void sem_make(Sem *s) { pthread_mutex_init(&s->m, 0); pthread_cond_init(&s->c, 0); s->n = 0; }
+static void sem_up(Sem *s) { pthread_mutex_lock(&s->m); s->n++; pthread_cond_signal(&s->c); pthread_mutex_unlock(&s->m); }
+static void sem_down(Sem *s)
+{
+    pthread_mutex_lock(&s->m);
+    while (!s->n)
+        pthread_cond_wait(&s->c, &s->m);
+    s->n--;
+    pthread_mutex_unlock(&s->m);
+}
+
 /* a second core, as a thread: it sleeps until it is handed a job, and the sound waits for it */
-static sem_t job_go, job_done;
+static Sem job_go, job_done;
 static void (*job_fn)(uint32_t);
 static uint32_t job_arg;
 static void *core_two(void *x)
 {
     (void)x;
     for (;;) {
-        sem_wait(&job_go);
+        sem_down(&job_go);
         job_fn(job_arg);
-        sem_post(&job_done);
+        sem_up(&job_done);
     }
     return 0;
 }
@@ -259,12 +272,12 @@ static int run_two(void (*fn)(uint32_t), uint32_t arg)
 {
     job_fn = fn;
     job_arg = arg;
-    sem_post(&job_go);
+    sem_up(&job_go);
     return 1;
 }
 static int wait_two(void)
 {
-    sem_wait(&job_done);
+    sem_down(&job_done);
     return 0;
 }
 static int no_two(void (*fn)(uint32_t), uint32_t arg) { (void)fn; (void)arg; return 0; }   /* (it takes nothing) */
@@ -275,8 +288,8 @@ static void fresh(uint32_t t0)
     static pthread_t th;
     if (!started) {
         started = 1;
-        sem_init(&job_go, 0, 0);
-        sem_init(&job_done, 0, 0);
+        sem_make(&job_go);
+        sem_make(&job_done);
         if (pthread_create(&th, 0, core_two, 0))
             die("no thread for the second core", 0, 0, 0, 0);
     }

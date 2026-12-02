@@ -16,8 +16,8 @@ connect the FM-1 over USB in Chrome or Edge and press **Install**. [Install](#in
 the details and the manual `.fwsc` route.
 
 <p>
-<img src="docs/img/cozy.webp" width="104" alt="COZY"> <img src="docs/img/orbit.webp" width="104" alt="ORBIT"> <img src="docs/img/koi.webp" width="104" alt="KOI"> <img src="docs/img/haunt.webp" width="104" alt="HAUNT"> <img src="docs/img/tide.webp" width="104" alt="TIDE">
-<img src="docs/img/pip.webp" width="104" alt="PIP"> <img src="docs/img/bonk.webp" width="104" alt="BONK"> <img src="docs/img/urchin.webp" width="104" alt="URCHIN"> <img src="docs/img/twang.webp" width="104" alt="TWANG"> <img src="docs/img/lava.webp" width="104" alt="LAVA">
+<img src="docs/img/hermosa.webp" width="104" alt="HERMOSA"> <img src="docs/img/orbit.webp" width="104" alt="ORBIT"> <img src="docs/img/koi.webp" width="104" alt="KOI"> <img src="docs/img/haunt.webp" width="104" alt="HAUNT"> <img src="docs/img/tide.webp" width="104" alt="TIDE">
+<img src="docs/img/pippa.webp" width="104" alt="PIPPA"> <img src="docs/img/bonk.webp" width="104" alt="BONK"> <img src="docs/img/urchin.webp" width="104" alt="URCHIN"> <img src="docs/img/twang.webp" width="104" alt="TWANG"> <img src="docs/img/lava.webp" width="104" alt="LAVA">
 <img src="docs/img/knot.webp" width="104" alt="KNOT"> <img src="docs/img/ink.webp" width="104" alt="INK"> <img src="docs/img/bard.webp" width="104" alt="BARD"> <img src="docs/img/turbo.webp" width="104" alt="TURBO"> <img src="docs/img/tilt.webp" width="104" alt="TILT">
 <img src="docs/img/plunk.webp" width="104" alt="PLUNK">
 </p>
@@ -27,12 +27,12 @@ knobs and algorithms, the settings pages, loop and step recording, and FAQs.
 
 | | Sound | Knobs |
 |---|---|---|
-| **COZY** | lo-fi keys | DUST, WOW, MUFFLE, SWAY |
+| **HERMOSA** | dogs (and a cat) that sing: barks, howls, growls, a squeaky toy, a new-wave bark drone, a meow; two dogs in a living room | BITE, ZOOM, COZY, WAG |
 | **ORBIT** | space synths | SWEEP, SPIN, SHIMMER, GRAVITY |
 | **KOI** | struck metal and wood: handpan, kalimba, marimba | MALLET, RIPPLE, LINGER, SINK |
 | **HAUNT** | spooky ambient | FOG, DREAD, SHIVER, DEPTH |
 | **TIDE** | analog pad | GLOW, HALO, DRIFT, SURGE |
-| **PIP** | chiptune | SHAPE, WOBBLE, ZAP, CRUNCH |
+| **PIPPA** | calm, pretty keys to wind down with: felt piano, electric piano, music box, vibes, lyre, a pad, a hummed choir, a flute; a black Labradoodle | TONE, WARMTH, DECAY, TOUCH |
 | **BONK** | drum kit, a drum on every note of the octave | TUNE, DECAY, PUNCH, DIRT |
 | **URCHIN** | FM | RATIO, DEPTH, FUZZ, TAIL |
 | **TWANG** | plucked strings, from recordings of real ones: harp, guitars, sitar, banjo, koto, bass, and a bowed cello | DAMP, PICK, TONE, BUZZ |
@@ -250,7 +250,7 @@ take started over a stopped loop joins it, and nothing is erased until you hold 
 the same way: each run of step-write is a layer.
 
 Each layer keeps its own instrument, algorithm, four knobs, ENV and LFO, as they stood when its
-take ended. Record a bass on COZY, turn COZY into a pad and record over it: the bass stays a bass.
+take ended. Record a bass on TURBO, turn TURBO into a pad and record over it: the bass stays a bass.
 Up to sixteen layers. The effects are one chain that follows the instrument in hand, and the
 instrument's volume is shared by its layers (hold EDIT and turn MASTER or SELECT to sit one
 instrument under another). The eight voices are shared by all the layers, and a step holds eight

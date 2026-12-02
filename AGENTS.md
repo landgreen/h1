@@ -9,7 +9,7 @@ Use this guide as the reproducible reference for editing, building, testing, and
 ## 1. Codebase Map & Firmware Constraints
 
 - **`core/`** — All synth DSP, instruments, UI, and graphics.
-  - `core/inst_*.c` — One file per instrument (audio DSP, 240×240 visuals, and `const InstDef` with display name, RGB palette, 4 knob names, 8 algorithm names, and defaults). Example: changing `"COZY"` in `core/inst_cozy.c` renames the first preset.
+  - `core/inst_*.c` — One file per instrument (audio DSP, 240×240 visuals, and `const InstDef` with display name, RGB palette, 4 knob names, 8–9 algorithm names, and defaults). Note: renaming a preset or adding a 9th algorithm may also require updating `tests/knobs.c`, `tests/ninth.c`, or `core/synth.c` (`algo_gain`).
   - `core/synth.c` — Voices, envelopes, LFO, arpeggiator, loop recorder, step sequencer.
   - `core/fx.c` — Tone, echo, and space effects.
   - `core/ui.c` — Button/knob handling, settings pages, HUD, text layout (`fit_text` auto-scales names to fit).
@@ -25,7 +25,9 @@ Use this guide as the reproducible reference for editing, building, testing, and
 - **Single-precision floats only (`f32`, `1.0f`).** No `double` arithmetic (build rejects soft-double routines).
 - **No direct hardware register access** outside `app/hw/` (register-access check enforced by `build.py`).
 - **Two-core safety (`cpu2 = true`):** An instrument's `render()` callback may only write to its own `Voice` and output buffer, never shared state read by other voices.
-- **Tight flash & SRAM budgets:** ~581 KB app flash slot and ~464 KB packed SRAM (with 8 KB kept spare). Check the size line printed at the end of `./build.sh`.
+- **Tight flash & SRAM budgets:** **581,564 B** (`0x8DFBC`) app flash slot and **475,136 B** packed SRAM (with 8,192 B kept spare). Check the `image ...; SRAM ...` line printed at the end of `./build.sh`.
+  - **If a build fails with `image ... exceeds the app slot`:** Mark visual/drawing functions with `SMALL` (`__attribute__((minsize))`) and drawing helpers with `APART` (`__attribute__((minsize, noinline))`) from `core/internal.h` so they compile for size instead of `-O2` (zero audio impact). `unity_opt = "z"` is already set in `app/fm1.toml` (the platform at `-Oz`).
+  - **Never put `SMALL`/`APART` on a `render`:** at minsize every `tsin`/`noise_s` in its sample loop becomes a real function call, per sample, per voice. A sound that must be built small uses `SNUG` instead, and its loop may call only `H1_HOT` helpers (`tsin`, `noise_s`, `rng_next`, `softclip`, `saw_bl`, `pulse_bl`, `blep`), which are always inlined; anything else (`smooth01`, `exp2fx`, `svf_set`…) is computed once per block, before the loop. HERMOSA's and PIPPA's algorithms are `SNUG`. Check with `grep -A400 '^growl_render:' app/build/h1.dis | grep call`.
 
 ---
 
@@ -99,7 +101,7 @@ JIELI_TOOLCHAIN="$HOME/.jieli/toolchain" AC79_SDK="$HOME/fw-AC79_AIoT_SDK" ./bui
 - **Sanity check:** If you want to verify a string or symbol change made it into the binary, check `app/build/h1.bin` directly (e.g., `grep -ao "HERMOSA" app/build/h1.bin`).
 
 ### Step 4: Verify USB-MIDI connection to the FM-1
-Plug the FM-1 in with a USB **data** cable and run:
+**Power the FM-1 ON** and connect it with a USB **data** cable (when powered off, USB only charges the battery and no MIDI port appears). Close any DAW or browser tab holding the `h1 FM-1` MIDI port, then run:
 ```bash
 python3 base/tools/fm1_install.py --info
 ```
@@ -113,12 +115,12 @@ FM-1_48100  [running]  port: h1 FM-1
 ```bash
 python3 base/tools/fm1_install.py app/build/h1.fwsc
 ```
-For non-interactive flashing (only after explicit user confirmation):
+For non-interactive terminals/agents (required because `fm1_install.py` reads `y/N` from stdin and cancels on EOF — **only run after explicit user confirmation**):
 ```bash
 python3 base/tools/fm1_install.py --yes app/build/h1.fwsc
 ```
-- Because h1 includes the Felucca update loader, `fm1_install.py` uses **fast install** (4 KiB sector diffing — only changed sectors are written, usually finishing in ~15 seconds).
-- **Do not unplug the USB cable while writing.** Wait until it prints `done: the FM-1 runs FM-1_48100`.
+- Because h1 includes the Felucca update loader, `fm1_install.py` uses **fast install** (4 KiB sector diffing — only changed sectors are written, usually finishing in ~15–25 seconds).
+- **Do not unplug the USB cable or turn off the FM-1 while writing.** Wait until it prints `done: the FM-1 runs FM-1_48100`.
 
 ---
 
@@ -146,8 +148,18 @@ python3 base/tools/fm1_install.py app/build/h1.fwsc
 
 ## 6. Notes for AI Agents Working in This Repo
 
-- **Sandbox permissions on macOS:**
-  - `/usr/bin/python3` is an Apple Xcode CLT shim (reads `/var/db/xcode_select_link`), `fm1_install.py` requires CoreMIDI USB access, and `./build.sh` talks to `~/.colima/default/docker.sock`, `~/.jieli/toolchain`, and `~/fw-AC79_AIoT_SDK`. These commands require running outside the terminal sandbox.
-  - Inside the sandbox, prefer native tools (e.g., `grep -ao` instead of `strings`, which is also an Xcode shim).
+- **Sandbox & permission requirements on macOS:**
+  - The following commands **must run outside the terminal sandbox (`BypassSandbox: true`)** because `/usr/bin/python3` is an Apple Xcode CLT shim (reads `/var/db/xcode_select_link`), CoreMIDI requires host USB access, and Docker/SDK live outside the workspace:
+    - `JIELI_TOOLCHAIN=/Users/rosslandgreen/.jieli/toolchain AC79_SDK=/Users/rosslandgreen/fw-AC79_AIoT_SDK ./build.sh` (talks to `~/.colima/default/docker.sock`, `~/.jieli/toolchain`, `~/fw-AC79_AIoT_SDK`)
+    - `python3 base/tools/fm1_install.py --info` and `python3 base/tools/fm1_install.py --yes app/build/h1.fwsc` (CoreMIDI USB access)
+    - `python3 base/tools/fm1_remote.py ...` (CoreMIDI USB access)
+    - `colima start` / `colima status` (accesses `~/.colima` and macOS Virtualization framework)
+    - `brew install ...`, `pip3 install ...`, `git fetch` (network / `/usr/local` / `.git/FETCH_HEAD`)
+  - Keep read-only repo inspection (`git status`, `git diff`, `grep -ao`) inside the sandbox. Prefer `grep -ao` over `strings` (which is also an Xcode CLT shim).
+- **Standard flash sequence when the user asks to flash:**
+  1. Run `git status -sb; git diff --stat` (sandboxed) to see what changed.
+  2. Run `./build.sh` (unsandboxed, with `JIELI_TOOLCHAIN` and `AC79_SDK` set) and confirm `image <= 581,564 B` and all checks print `ok`. Note: `FM1B_BUILD` hash doesn't always change on `core/`-only edits; check `h1.bin` size or `grep -ao` if verifying a change.
+  3. Run `python3 base/tools/fm1_install.py --info` (unsandboxed) to confirm the FM-1 is powered on and connected.
+  4. Run `python3 base/tools/fm1_install.py --yes app/build/h1.fwsc` (unsandboxed) and wait for `done: the FM-1 runs FM-1_48100`.
 - **Always confirm before flashing:** Never run `fm1_install.py` (especially with `--yes`) unless the user explicitly asked to flash their FM-1.
 - **Keep `git status` clean of stray files:** `.gitignore` already ignores `build/` (including `app/build/`), so local builds leave the working tree clean.

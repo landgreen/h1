@@ -1,8 +1,9 @@
-/* LAVA's ninth algorithm, HOOVER, and what it took: an instrument may have nine algorithms, so a part
+/* LAVA's ninth algorithm, HOOVER (and PIPPA's, MARIMBA), and what it took: an instrument may have nine algorithms, so a part
  * (an instrument and its algorithm, what a recorded note remembers) is counted, not packed in bits, the
  * state is version 9 and a loop saved is version 2. Run by tests/run_tests.sh: the core alone.
  *
- *   ALGORITHM     LAVA turns through nine, every other instrument through eight
+ *   ALGORITHM     LAVA and PIPPA turn through nine, every other instrument through eight
+ *   MARIMBA       sounds, about as loud as PIPPA's other struck and plucked algorithms
  *   HOOVER        sounds, about as loud as LAVA's other algorithms
  *   version 8     a 0.2.2 state loads: its knobs, its steps' and layers' parts read the old way
  *   slots         a version 9 state saved with fewer instruments: the ones after come up as new
@@ -17,6 +18,7 @@
 
 #define OLD_PART(inst, algo) ((uint8_t)(0x80u | ((uint32_t)(inst) << 3) | ((uint32_t)(algo) & 7u)))
 #define LAVA 9
+#define PIPPA 5
 
 static uint32_t ms;
 static int fails, checks;
@@ -42,11 +44,11 @@ static void go(int msec)
 static void tap(int b) { h1_button(b, 1); go(40); h1_button(b, 0); go(40); }
 static void to(int inst, int algo) { h1_control_set(H1_ENC_PRESET, inst); h1_control_set(H1_ENC_ALGO, algo); }
 
-static double phrase(int algo)                   /* the same notes on one of LAVA's algorithms: how loud */
+static double phrase_on(int inst, int algo)     /* the same notes on one of an instrument's algorithms: how loud */
 {
     int k;
     h1_init(44100);
-    to(LAVA, algo);
+    to(inst, algo);
     go(200);
     energy = 0.0;
     peak = 0;
@@ -58,6 +60,7 @@ static double phrase(int algo)                   /* the same notes on one of LAV
     }
     return energy;
 }
+static double phrase(int algo) { return phrase_on(LAVA, algo); }
 
 static uint8_t blob[4096], lblob[H1_LOOP_MAX];
 
@@ -72,9 +75,9 @@ int main(void)
     h1_init(44100);
     CHECK(NALGOS(LAVA) == 9 && !strcmp(insts[LAVA]->algo[8], "HOOVER"), "LAVA has nine algorithms, the ninth HOOVER");
     for (i = 0; i < NINST; i++)
-        if (i != LAVA && insts[i] != &inst_pip)
+        if (i != LAVA && i != PIPPA)
             CHECK(NALGOS(i) == 8, "every other instrument has eight");
-    CHECK(NALGOS(5) == 10 && !strcmp(insts[5]->algo[3], "F# MAJ"), "PIPPA has ten musical key algorithms, including F# MAJ");
+    CHECK(NALGOS(PIPPA) == 9 && !strcmp(insts[PIPPA]->algo[8], "MARIMBA"), "PIPPA has nine, the ninth MARIMBA");
     to(LAVA, 7);
     h1_encoder(H1_ENC_ALGO, 1);
     CHECK(h1_algorithm() == 8, "on LAVA ALGORITHM turns on from QUAKE to HOOVER");
@@ -99,6 +102,17 @@ int main(void)
     }
     CHECK(peak > 400000, "HOOVER is heard");
     CHECK(e[8] > lo * 0.5 && e[8] < hi * 2.0, "and sits among LAVA's others, within 3 dB of their range");
+
+    /* ---- MARIMBA sounds, as loud as PIPPA's struck and plucked ones (FELT .. LYRE) ---- */
+    lo = 1e300; hi = 0.0;
+    for (a = 0; a <= 4; a++) {
+        double x = phrase_on(PIPPA, a);
+        if (x < lo) lo = x;
+        if (x > hi) hi = x;
+    }
+    e[8] = phrase_on(PIPPA, 8);
+    CHECK(peak > 400000, "MARIMBA is heard");
+    CHECK(e[8] > lo * 0.5 && e[8] < hi * 2.0, "and sits among FELT, TINES, MUSICBOX, VIBES and LYRE, within 3 dB of their range");
 
     /* ---- a version 8 state (0.2.2): fourteen instruments of eight algorithms, its parts in bits ---- */
     h1_init(44100);

@@ -191,7 +191,7 @@ SMALL int h1_state_load(const void *blob, uint32_t size)
          * comes on: recording over a loop on another instrument is what h1 does now. Before version 6 a
          * step held four notes, with in version 5 the part of each after all the notes, and an
          * instrument's algorithms shared four knobs, so every algorithm starts from where those stood and
-         * nothing sounds different after the update. The ninth algorithm (HOOVER) starts as new. */
+         * nothing sounds different after the update. The ninth algorithms (HOOVER, MARIMBA) start as new. */
         const uint8_t *notes = b + offsetof(H1Old, steps);
         for (n = 0; n < sizeof st; n++)
             d[n] = 0;

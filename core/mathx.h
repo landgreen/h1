@@ -8,6 +8,14 @@ typedef float f32;
 #define H1_PI 3.14159265f
 #define H1_TAU 6.28318531f
 
+/* what a sound's sample loop calls: always inlined, so a render built small (SNUG, internal.h) still makes
+ * no call a sample */
+#if defined(__clang__) || defined(__GNUC__)
+#define H1_HOT __attribute__((always_inline))
+#else
+#define H1_HOT
+#endif
+
 static inline f32 clampf(f32 x, f32 lo, f32 hi) { return x < lo ? lo : (x > hi ? hi : x); }
 static inline f32 sat(f32 x) { return x < 0.0f ? 0.0f : (x > 1.0f ? 1.0f : x); }
 static inline f32 lerpf(f32 a, f32 b, f32 t) { return a + (b - a) * t; }
@@ -90,7 +98,7 @@ static inline f32 tanfx(f32 x)
 }
 
 /* soft clip, monotone, |y| < 1 */
-static inline f32 softclip(f32 x)
+static inline H1_HOT f32 softclip(f32 x)
 {
     if (x > 3.0f) return 1.0f;
     if (x < -3.0f) return -1.0f;
@@ -99,7 +107,7 @@ static inline f32 softclip(f32 x)
 }
 
 /* xorshift32 */
-static inline uint32_t rng_next(uint32_t *s)
+static inline H1_HOT uint32_t rng_next(uint32_t *s)
 {
     uint32_t x = *s;
     x ^= x << 13;

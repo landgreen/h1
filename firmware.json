@@ -10,7 +10,7 @@
   "install": "https://github.com/jakehandy/h1#install",
   "site": "https://jakehandy.com/h1",
   "source": "https://github.com/jakehandy/h1",
-  "screenshot": "docs/img/cozy.png",
+  "screenshot": "docs/img/hermosa.png",
   "hardware": {
     "models": ["FM-1"],
     "flash": ["856014", "B36014"],

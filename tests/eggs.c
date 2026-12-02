@@ -31,15 +31,7 @@ static void go(int msec)                         /* the sound and the frames, as
 static void tap(int b) { h1_button(b, 1); go(40); h1_button(b, 0); go(40); }
 static void key(int k, int down_ms, int up_ms) { h1_key(k, 1); go(down_ms); h1_key(k, 0); go(up_ms); }
 static void inst(int i) { h1_encoder(H1_ENC_PRESET, i - h1_instrument()); go(600); }
-enum { COZY, ORBIT, KOI, HAUNT, TIDE, PIP, BONK, URCHIN, TWANG, LAVA, KNOT, INK, BARD, TURBO, TILT, PLUNK };
-
-static void run_up(void)                         /* eight notes, each higher than the last */
-{
-    static const int K[8] = {0, 2, 4, 5, 7, 9, 11, 12};
-    int i;
-    for (i = 0; i < 8; i++)
-        key(K[i], 90, 20);
-}
+enum { HERMOSA, ORBIT, KOI, HAUNT, TIDE, PIPPA, BONK, URCHIN, TWANG, LAVA, KNOT, INK, BARD, TURBO, TILT, PLUNK };
 
 int main(void)
 {
@@ -49,11 +41,11 @@ int main(void)
     go(200);
 
     /* the cues themselves, on an instrument that is silent when nothing is played */
-    inst(PIP);
+    inst(PIPPA);
     go(3000);
     peak = 0;
     go(500);
-    CHECK(peak == 0, "PIP is silent with nothing played");
+    CHECK(peak == 0, "PIPPA is silent with nothing played");
     for (c = 0; c < NCUE; c++) {
         peak = 0;
         eng_cue(c);
@@ -79,53 +71,6 @@ int main(void)
     peak = 0;
     go(300);
     CHECK(peak == 0, "silencing everything silences a cue");
-
-    /* PIP: a run of eight rising notes */
-    n = eng_cues();
-    for (i = 0; i < 7; i++)
-        key(2 * i, 90, 20);
-    go(600);
-    CHECK(eng_cues() == n, "seven rising notes are not enough");
-    go(3200);
-    run_up();
-    go(200);
-    CHECK(eng_cues() == n + 1, "PIP: eight rising notes, one up");
-    go(500);
-    run_up();
-    go(200);
-    CHECK(eng_cues() == n + 1, "and not again straight away");
-    go(3200);
-    run_up();
-    go(200);
-    CHECK(eng_cues() == n + 2, "but again after a pause");
-    go(3200);
-    for (i = 0; i < 8; i++)
-        key(12 - i, 90, 20);
-    go(200);
-    CHECK(eng_cues() == n + 2, "a run down is not a run up");
-
-    /* a loop that plays the run back does not set it off */
-    go(3200);
-    n = eng_cues();
-    tap(H1_BTN_REC);
-    run_up();
-    go(400);
-    tap(H1_BTN_REC);                             /* the take closes and goes round */
-    CHECK(eng_cues() == n + 1, "played into a take, it comes out");
-    {
-        SeqInfo si;
-        go(3000);
-        eng_seq_info(&si);
-        CHECK(si.loop_state == LOOP_PLAY, "(the loop is going round)");
-        peak = 0;
-        go(6000);
-        CHECK(peak > 100000, "(and is heard)");
-    }
-    CHECK(eng_cues() == n + 1, "the loop playing it back does not set it off");
-    tap(H1_BTN_PLAY);
-    h1_button(H1_BTN_REC, 1); go(3300); h1_button(H1_BTN_REC, 0); go(200);       /* (and the loop is cleared) */
-    tap(H1_BTN_REC);                             /* (REC again: all of it) */
-    go(200);
 
     /* TURBO: fast, for long enough */
     inst(TURBO);
@@ -178,17 +123,17 @@ int main(void)
     CHECK(eng_cues() == n, "EGGS OFF: nothing comes to ORBIT");
     opt[OPT_EGGS] = 0;
 
-    /* COZY: the same note, over and over */
-    inst(COZY);
+    /* HERMOSA: the same note, over and over */
+    inst(HERMOSA);
     n = eng_cues();
     for (i = 0; i < 20; i++)
         key(i & 1 ? 7 : 9, 80, 60);
     go(1000);
-    CHECK(eng_cues() == n, "COZY: two notes in turn move nothing");
+    CHECK(eng_cues() == n, "HERMOSA: two notes in turn move nothing");
     for (i = 0; i < 14; i++)
         key(7, 80, 60);
     go(1000);
-    CHECK(eng_cues() == n + 1, "COZY: the same note enough times, and the pot goes");
+    CHECK(eng_cues() == n + 1, "HERMOSA: the same note enough times, and the pot goes");
 
     /* KOI: five notes down at once */
     inst(KOI);
